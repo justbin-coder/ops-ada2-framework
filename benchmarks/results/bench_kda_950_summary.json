@@ -1,0 +1,50 @@
+{
+  "hardware": "Ascend950PR_9579 (128GB HBM)",
+  "software": {
+    "cann": "9.1.0",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0.post7",
+    "triton_ascend": "3.6.0",
+    "fla_npu": "flash-linear-attention-npu-a5==26.11.0",
+    "sglang_commit": "587e6c5c"
+  },
+  "glm53_flash_tp8_h8_d128": {
+    "kda_decode": [
+      {"batch": 1, "triton_us": 56.8, "fla_npu_us": 34.9, "speedup": 1.63, "max_abs": 1.22e-4, "cos_sim": 0.999997, "aclgraph": "PASS"},
+      {"batch": 8, "triton_us": 53.7, "fla_npu_us": 35.2, "speedup": 1.52, "max_abs": 1.83e-4, "cos_sim": 0.999996, "aclgraph": "PASS"},
+      {"batch": 32, "triton_us": 103.0, "fla_npu_us": 36.2, "speedup": 2.84, "max_abs": 2.44e-4, "cos_sim": 0.999996, "aclgraph": "PASS"},
+      {"batch": 64, "triton_us": 196.5, "fla_npu_us": 32.4, "speedup": 6.07, "max_abs": 2.44e-4, "cos_sim": 0.999996, "aclgraph": "PASS"},
+      {"batch": 128, "triton_us": 388.7, "fla_npu_us": 32.5, "speedup": 11.96, "max_abs": 2.44e-4, "cos_sim": 0.999995, "aclgraph": "PASS"}
+    ],
+    "kda_prefill_c32_fused": [
+      {"T": 512, "triton_us": 238.5, "c64_unfused_us": 264.4, "c32_fused_us": 71.9, "speedup_vs_triton": 3.32, "speedup_vs_c64": 3.68, "max_abs": 4.88e-4, "cos_sim": 0.999986, "aclgraph": "PASS"},
+      {"T": 2048, "triton_us": 573.3, "c64_unfused_us": 848.5, "c32_fused_us": 143.4, "speedup_vs_triton": 4.00, "speedup_vs_c64": 5.92, "max_abs": 4.88e-4, "cos_sim": 0.999988, "aclgraph": "PASS"},
+      {"T": 8192, "triton_us": 2965.9, "c64_unfused_us": 3463.3, "c32_fused_us": 497.6, "speedup_vs_triton": 5.96, "speedup_vs_c64": 6.96, "max_abs": 7.32e-4, "cos_sim": 0.999989, "aclgraph": "PASS"},
+      {"T": 16384, "triton_us": 5916.1, "c64_unfused_us": 6892.6, "c32_fused_us": 982.8, "speedup_vs_triton": 6.02, "speedup_vs_c64": 7.01, "max_abs": 7.32e-4, "cos_sim": 0.999987, "aclgraph": "PASS"}
+    ],
+    "conv1d_prefill_vs_triton": [
+      {"T": 512, "triton_us": 668.3, "fla_npu_us": 17.7, "speedup": 37.78, "max_abs": 0.0, "cos_sim": 1.0, "aclgraph": "PASS"},
+      {"T": 2048, "triton_us": 2835.3, "fla_npu_us": 20.7, "speedup": 137.06, "max_abs": 0.0, "cos_sim": 1.0, "aclgraph": "PASS"},
+      {"T": 8192, "triton_us": 11322.6, "fla_npu_us": 57.7, "speedup": 196.15, "max_abs": 0.0, "cos_sim": 1.0, "aclgraph": "PASS"},
+      {"T": 16384, "triton_us": 22713.2, "fla_npu_us": 108.0, "speedup": 210.28, "max_abs": 0.0, "cos_sim": 1.0, "aclgraph": "PASS"}
+    ],
+    "conv1d_update_vs_sgl_kernel_npu_triton": [
+      {"batch": 1, "triton_us": 68.1, "fla_npu_us": 17.6, "speedup": 3.87},
+      {"batch": 128, "triton_us": 91.7, "fla_npu_us": 19.5, "speedup": 4.70}
+    ]
+  },
+  "kimi_k31_pro_tp8_h12_d128": {
+    "kda_decode": [
+      {"batch": 1, "triton_us": 61.7, "fla_npu_us": 43.5, "speedup": 1.42},
+      {"batch": 8, "triton_us": 58.3, "fla_npu_us": 40.8, "speedup": 1.43},
+      {"batch": 32, "triton_us": 148.4, "fla_npu_us": 38.2, "speedup": 3.89},
+      {"batch": 64, "triton_us": 287.6, "fla_npu_us": 37.0, "speedup": 7.78},
+      {"batch": 128, "triton_us": 585.8, "fla_npu_us": 45.6, "speedup": 12.85}
+    ],
+    "kda_prefill_c32_fused": [
+      {"T": 512, "triton_us": 318.6, "c32_fused_us": 134.2, "speedup_vs_triton": 2.37},
+      {"T": 2048, "triton_us": 1037.8, "c32_fused_us": 220.3, "speedup_vs_triton": 4.71},
+      {"T": 8192, "triton_us": 4288.6, "c32_fused_us": 598.8, "speedup_vs_triton": 7.16}
+    ]
+  }
+}

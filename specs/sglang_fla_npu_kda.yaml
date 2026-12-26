@@ -1,0 +1,56 @@
+# Batch 1 Benchmark Spec (Completed Reference Implementation -> sgl-project/sglang#61830)
+
+task_id: sglang-fla-npu-kda
+batch: Batch-1
+status: draft_pr_opened
+pr_url: "https://github.com/sgl-project/sglang/pull/61830"
+framework: sglang
+upstream_repo: sgl-project/sglang
+branch: feat/npu-kda-fla-npu
+
+third_party:
+  repo: "https://github.com/flashserve/flash-linear-attention-npu"
+  package: "flash-linear-attention-npu-a5==26.11.0"
+  optional_import: true
+
+target_soc: Ascend950
+soc_gate: "is_npu_arch35()"
+target_models:
+  - GLM-5.3-Flash
+  - Kimi-K3.1-Pro
+
+operators:
+  - name: kda_decode
+    baseline: "sglang.kernels.ops.attention.linear.fused_sigmoid_gating_recurrent.fused_sigmoid_gating_delta_rule_update"
+    candidate: "fla_npu.ops.ascendc.recurrent_kda"
+    tolerance_profile: sglang_kda_decode
+    decision: replace
+    measured_speedup: "1.48x–4.26x (Eager L2-Flush P50) / 2.43x–12.82x (ACLGraph P50)"
+
+  - name: kda_prefill_c32_fused
+    baseline: "sglang.kernels.ops.attention.fla.kda.chunk_kda"
+    candidate: "fla_npu.ops.ascendc.chunk_kda_fwd"
+    candidate_kwargs:
+      chunk_size: 32
+      safe_gate: true
+      use_gate_in_kernel: true
+      use_qk_l2norm_in_kernel: true
+      use_beta_sigmoid_in_kernel: true
+      use_exp2: true
+    tolerance_profile: sglang_kda_prefill
+    decision: replace
+    measured_speedup: "3.00x–5.69x (Eager L2-Flush P50, T=512..8192) / up to 7.16x (Kimi-K3.1)"
+
+  - name: kda_prefill_c64_unfused
+    baseline: "sglang.kernels.ops.attention.fla.kda.chunk_kda"
+    candidate: "fla_npu.ops.ascendc.chunk_kda_fwd (chunk_size=64)"
+    decision: reject
+    reason: "Measured 0.68x–0.86x for T>=2048 on Ascend 950; rejected by evidence gate."
+
+gates:
+  min_speedup_p50: 1.10
+  l2_flush_mb: 256
+  trials: 21
+  require_aclgraph: true
+  require_golden_fp32: true
+  require_community_lint: true

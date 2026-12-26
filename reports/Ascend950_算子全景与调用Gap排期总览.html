@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ascend 950 三方算子全景 API × 框架调用 Gap 与排期总览</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f9fafb;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #1d4ed8;
+    --p0-bg: #fef2f2; --p0-fg: #b91c1c;
+    --p1-bg: #fffbeb; --p1-fg: #b45309;
+    --p2-bg: #eff6ff; --p2-fg: #1d4ed8;
+    --ok-bg: #ecfdf5; --ok-fg: #047857;
+    --skip-bg: #f3f4f6; --skip-fg: #6b7280;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1520px; margin: 0 auto; padding: 28px 24px 48px; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .pr-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border: 1px solid #a7f3d0; background: var(--ok-bg);
+    color: var(--ok-fg); border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 12px;
+  }
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .kpi {
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; background: var(--surface);
+  }
+  .kpi .label { color: var(--muted); font-size: 12px; }
+  .kpi .val { font-size: 24px; font-weight: 600; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi .sub { color: var(--muted); font-size: 11px; }
+  .tabs {
+    display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .tab {
+    padding: 8px 14px; border: none; background: transparent; cursor: pointer;
+    color: var(--muted); font-size: 13px; font-weight: 500; border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin-bottom: 12px; justify-content: space-between;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); cursor: pointer; font-size: 12px;
+  }
+  .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+  input[type="search"] {
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+    width: 260px; font-size: 12px; outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--text); }
+  .count { color: var(--muted); font-size: 12px; }
+  .table-wrap {
+    border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; background: #fff;
+  }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th {
+    background: var(--surface); color: var(--muted); font-weight: 600; font-size: 11.5px;
+    padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    position: sticky; top: 0;
+  }
+  td {
+    padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafafa; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px; background: #f3f4f6; padding: 1px 4px; border-radius: 4px;
+    word-break: break-all;
+  }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .b-p0 { background: var(--p0-bg); color: var(--p0-fg); }
+  .b-p1 { background: var(--p1-bg); color: var(--p1-fg); }
+  .b-p2 { background: var(--p2-bg); color: var(--p2-fg); }
+  .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .b-skip { background: var(--skip-bg); color: var(--skip-fg); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; white-space: nowrap; }
+  .note { margin-top: 12px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ascend 950 三方算子全景 API × 推理框架调用 Gap 与排期总览</h1>
+      <div class="meta">
+        硬件：Ascend 950 (<code>arch35</code>) ｜ 基线：<code>vllm-ascend@d07c071</code> · <code>sglang@89cc193f</code> ｜ 三仓：<code>flashinfer-ascend@3c5da36d</code> · <code>flash-attention-npu@14e6b435</code> · <code>fla-npu@c92aebda</code>
+      </div>
+    </div>
+    <a class="pr-link" href="https://github.com/sgl-project/sglang/pull/61830" target="_blank" rel="noopener">
+      标杆 PR：sgl-project/sglang#61830（Draft Open）↗
+    </a>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="label">三仓 950 对外逻辑 API 总数</div>
+      <div class="val">119 项</div>
+      <div class="sub">flashinfer 78 · FA 9 · fla_npu 32组</div>
+    </div>
+    <div class="kpi">
+      <div class="label">有效生产原生推理替换池</div>
+      <div class="val">57 项</div>
+      <div class="sub">flashinfer 33（含5 Top专属22）· FA 9 · fla_npu 15+6</div>
+    </div>
+    <div class="kpi">
+      <div class="label">明确剔除项（防盲目替换）</div>
+      <div class="val">78 项</div>
+      <div class="sub">40 CANN透传 · 13反向 · 11日落 · v2/MLA不支持</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Batch 1 标杆收益（SGLang KDA）</div>
+      <div class="val">1.5x–12.8x</div>
+      <div class="sub">Decode L2-Flush 4.3x / Graph 12.8x · Prefill C=32 5.7x</div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="matrix">1. 全景 API × 框架调用 Gap（60 条）</button>
+    <button class="tab" data-tab="schedule">2. Batch 1 → Batch 4 有序排期</button>
+    <button class="tab" data-tab="summary">3. 三仓能力与剔除项汇总</button>
+  </nav>
+
+  <!-- Panel 1: Master API Matrix -->
+  <section id="tab-matrix" class="panel active">
+    <div class="toolbar">
+      <div class="filters" id="repoFilters">
+        <button class="pill active" data-repo="ALL">全部三仓</button>
+        <button class="pill" data-repo="flash-linear-attention-npu">fla_npu</button>
+        <button class="pill" data-repo="flash-attention-npu">flash-attention-npu</button>
+        <button class="pill" data-repo="flashinfer-ascend">flashinfer-ascend</button>
+        <span class="sep"></span>
+        <button class="pill active" data-prio="ALL">全优先级</button>
+        <button class="pill" data-prio="P0">P0</button>
+        <button class="pill" data-prio="P1">P1</button>
+        <button class="pill" data-prio="P2">P2</button>
+        <button class="pill" data-prio="Skip">Skip/排除</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="count" id="rowCount"></span>
+        <input type="search" id="searchBox" placeholder="搜索算子名 / 模型 / 框架状态…" />
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>三方仓 / 类别</th>
+            <th>Ascend 950 对外 API</th>
+            <th>950 后端 &amp; 图能力</th>
+            <th>命中固定靶模型</th>
+            <th>vLLM CUDA → Ascend 950</th>
+            <th>SGLang CUDA → Ascend 950</th>
+            <th>优先级</th>
+            <th>进展与动作</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+    <div class="note">数据来源：三仓最新 <code>main</code> 源码登记与框架调用审计（同源 CSV：<code>reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.csv</code>）。</div>
+  </section>
+
+  <!-- Panel 2: Schedule -->
+  <section id="tab-schedule" class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>批次</th>
+            <th>目标组合（框架 × 三方仓 × 固定靶）</th>
+            <th>核心目标算子</th>
+            <th>准入门禁与推进理由</th>
+            <th>当前状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono"><strong>Batch 1</strong><br><span class="badge b-ok">标杆已通</span></td>
+            <td><strong>SGLang × fla_npu</strong><br>GLM-5.3-Flash / Kimi-K3.1-Pro</td>
+            <td><code>recurrent_kda</code><br><code>chunk_kda_fwd (C=32 Fused)</code></td>
+            <td>950 实测 Decode L2-Flush <strong>1.48x–4.26x</strong> / ACLGraph <strong>2.43x–12.82x</strong>；Prefill C=32 融合 <strong>3.00x–7.16x</strong>（C=64 非融合 0.68x 已剔除）；FP32 Golden + <code>is_npu_arch35()</code> + 零 D2H 同步全过。</td>
+            <td><span class="badge b-ok">Draft PR #61830</span><br>待补权重 E2E/KL 后 Ready</td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Batch 2</strong><br><span class="badge b-p0">下一优先</span></td>
+            <td><strong>SGLang &amp; vLLM-Ascend × flashinfer-ascend</strong><br>DeepSeek-V4.1-Flash</td>
+            <td><code>mixed_quant_sparse_flash_mla</code>, <code>mla_prolog_950</code>, <code>mla_epilogue_950</code>, <code>compressor</code>, <code>mega_gate</code>, <code>mega_mhc</code>, <code>bf16/fp8_gemm</code></td>
+            <td>4 个核心 MLA/Compressor 核均声明 <code>capture_safe</code>；<strong>950 真机已有 DeepSeek-V4-Flash 权重</strong>，可直接走通单算子 PK + 整网 TTFT/TPOT + KL 一致性全闭环。</td>
+            <td><span class="badge b-p0">立即可启动</span><br>任务单模板已建：<code>specs/sglang_flashinfer_dsv41_mla.yaml</code></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Batch 3</strong><br><span class="badge b-p0">P0 续接</span></td>
+            <td><strong>SGLang &amp; vLLM-Ascend × flashinfer-ascend + fla_npu</strong><br>GLM-5.3-Flash</td>
+            <td><code>glm_v5.quant_sparse_flash_attention</code>, <code>mixed_quant_sparse_flash_mla</code>, <code>lightning_indexer</code>, <code>attention.quant_lightning_indexer</code>, <code>kda_recoverssm_commit_compact_fused</code></td>
+            <td>补齐 GLM-5.3 剩余 11 层全注意力稀疏 MLA 与 MTP 投机状态提交，与 Batch 1 KDA 形成 GLM-5.3 整网加速闭环。</td>
+            <td><span class="badge b-p1">待启动</span><br>依赖 <code>ascend-catlass</code> &amp; <code>fla_npu</code> 新 wheel</td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Batch 4</strong><br><span class="badge b-p1">P1 拓展</span></td>
+            <td><strong>两框架 × flash-attention-npu &amp; flashinfer-ascend</strong><br>MiniMax-M3 / Kimi-K3.1-Pro / Step-5 / ViT</td>
+            <td><code>flash_attn_npu_{3,4}</code> (FP8 D=128 / SWA D=192 / ViT), <code>kimi_v3_1.grouped_matmul_situ_quant</code>, <code>step_v5.{swa,gbsa}_prolog</code>, <code>gemma_fused_add_rmsnorm</code></td>
+            <td>在 MiniMax-M3（FP8 KV GQA）、4 模型 ViT 视觉塔 PK 官方 FIA；在 Kimi-K3.1 896 专家 MoE 与 Step-5 72 层 SWA 上完成单算子评测择优替换。</td>
+            <td><span class="badge b-p2">规划中</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Panel 3: Summary -->
+  <section id="tab-summary" class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>三方算子仓</th>
+            <th>950 逻辑 API 总数</th>
+            <th>有效生产推理池</th>
+            <th>剔除项（严禁盲目替换）</th>
+            <th>vLLM-Ascend 950 已调</th>
+            <th>SGLang 950 已调</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>flash-linear-attention-npu</strong><br><code>fla_npu</code></td>
+            <td class="mono">32 组活跃 (+11日落)</td>
+            <td><strong>15 Ascend C + 6 Triton</strong><br>KDA 5 · Conv1d 2 · GDN 7 · CP 1</td>
+            <td>11 个 <code>*_bwd</code> 反向；11 个 2027-01-15 日落旧拆分算子</td>
+            <td>6 核（GLM KDA 2 + Conv1d 2 + GDN 2）</td>
+            <td>原 0 → <strong>2 核</strong>（Draft PR #61830）</td>
+          </tr>
+          <tr>
+            <td><strong>flash-attention-npu</strong><br><code>flash_attn_npu_3 / 4</code></td>
+            <td class="mono">9 核（v3:5 + v4:4）</td>
+            <td><strong>9 核</strong>（GQA / SWA / FP8 D=128 / ViT）</td>
+            <td>v2 不支持 950；<strong>MLA 在 950 不支持</strong>（仅 910）</td>
+            <td>1 核（FA3 非默认）</td>
+            <td>0 主调（FA3 预留关闭）</td>
+          </tr>
+          <tr>
+            <td><strong>flashinfer-ascend</strong><br><code>flashinfer.*</code></td>
+            <td class="mono">78 核</td>
+            <td><strong>33 核生产原生</strong><br>其中 <strong>22 核直击 5 Top</strong>（DSV4.1 11 · GLM-5 6 · Step-5 3 · Kimi 2）</td>
+            <td><strong>40 个 CANN 透传壳</strong>（无性能增益）· 2 训练反向 · 3 小 Shape 验证核</td>
+            <td>非 5 Top 2 族（<code>quant_flash_attn</code>, <code>hy_v4</code>）；<strong>5 Top 22 核 = 0</strong></td>
+            <td><strong>0 核</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const ROWS = [{"编号": "FLA-01", "三方算子仓": "flash-linear-attention-npu", "算子类别": "KDA (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.recurrent_kda", "950 后端与图能力": "Ascend C AOT (Stable ABI) / ACLGraph PASS", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro", "vLLM CUDA 侧调用": "packed_fused_kda_decode / Triton fla", "vLLM-Ascend 950 现状(@d07c071)": "✅ 已主调 (GLM-5.3 / kimi_kda)", "SGLang CUDA 侧调用": "flashinfer.recurrent_kda / Triton fla", "SGLang 950 现状(@89cc193f)": "❌ 原0调用(走Triton) → 🟢 Batch1 Draft PR #61830", "Gap 与优先级": "P0 (标杆完成)", "当前进展与推进动作": "950实测 1.42x~12.85x, 单测+ACLGraph全过, 已提 Draft PR sgl-project/sglang#61830"}, {"编号": "FLA-02", "三方算子仓": "flash-linear-attention-npu", "算子类别": "KDA (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_kda_fwd", "950 后端与图能力": "Ascend C AOT (950 C=32全融合) / ACLGraph PASS", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro", "vLLM CUDA 侧调用": "FlashKDA / Triton chunk_kda", "vLLM-Ascend 950 现状(@d07c071)": "✅ 已主调 (GLM-5.3)", "SGLang CUDA 侧调用": "flashinfer.kda / Triton chunk_kda", "SGLang 950 现状(@89cc193f)": "❌ 原0调用(走sgl_kernel_npu C=64+4算子) → 🟢 Batch1 Draft PR #61830(C=32融合)", "Gap 与优先级": "P0 (标杆完成)", "当前进展与推进动作": "950实测 C=32融合 2.37x~7.16x(较C=64快7x), 已提 Draft PR sgl-project/sglang#61830"}, {"编号": "FLA-03", "三方算子仓": "flash-linear-attention-npu", "算子类别": "KDA (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.kda_recoverssm_commit_compact_fused", "950 后端与图能力": "Ascend C AOT (Stable ABI)", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro (MTP投机)", "vLLM CUDA 侧调用": "Triton kda_replayssm_spec_decode", "vLLM-Ascend 950 现状(@d07c071)": "❌ 未调用 (仅main源码有, 待26.12 wheel)", "SGLang CUDA 侧调用": "Triton kda_replayssm_spec_decode", "SGLang 950 现状(@89cc193f)": "❌ 未调用 (走sgl_kernel_npu回滚)", "Gap 与优先级": "P0-Next", "当前进展与推进动作": "待 fla_npu 新 wheel 发布后在两框架 MTP 路径评测替换"}, {"编号": "FLA-04", "三方算子仓": "flash-linear-attention-npu", "算子类别": "KDA (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_kda_fwd_prepare", "950 后端与图能力": "Ascend C AOT (Stable ABI)", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro", "vLLM CUDA 侧调用": "拆分 chunk 子步骤", "vLLM-Ascend 950 现状(@d07c071)": "— (已被 chunk_kda_fwd 覆盖)", "SGLang CUDA 侧调用": "拆分 chunk 子步骤", "SGLang 950 现状(@89cc193f)": "— (已被 chunk_kda_fwd C=32 融合覆盖)", "Gap 与优先级": "P2 (拆分备选)", "当前进展与推进动作": "仅当需导出中间 chunk 状态/定制分阶段时评估"}, {"编号": "FLA-05", "三方算子仓": "flash-linear-attention-npu", "算子类别": "KDA (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_kda_fwd_finalize", "950 后端与图能力": "Ascend C AOT (Stable ABI)", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro", "vLLM CUDA 侧调用": "拆分 chunk 子步骤", "vLLM-Ascend 950 现状(@d07c071)": "— (已被 chunk_kda_fwd 覆盖)", "SGLang CUDA 侧调用": "拆分 chunk 子步骤", "SGLang 950 现状(@89cc193f)": "— (已被 chunk_kda_fwd C=32 融合覆盖)", "Gap 与优先级": "P2 (拆分备选)", "当前进展与推进动作": "与 prepare 配对，常规推理优先整核 chunk_kda_fwd"}, {"编号": "FLA-06", "三方算子仓": "flash-linear-attention-npu", "算子类别": "Conv1d (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.causal_conv1d_fn", "950 后端与图能力": "Ascend C AOT / ACLGraph PASS", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro, GDN模型", "vLLM CUDA 侧调用": "causal-conv1d CUDA", "vLLM-Ascend 950 现状(@d07c071)": "✅ 已主调 (GLM-5.3)", "SGLang CUDA 侧调用": "Triton causal_conv1d_fn", "SGLang 950 现状(@89cc193f)": "⚠️ AscendKDA走 sgl_kernel_npu.causal_conv1d(AscendC); 通用路径走Triton", "Gap 与优先级": "P1 (需同场PK)", "当前进展与推进动作": "对比Triton快210x; 需在含sgl_kernel_npu.so镜像内同场PK后再定"}, {"编号": "FLA-07", "三方算子仓": "flash-linear-attention-npu", "算子类别": "Conv1d (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.causal_conv1d_update", "950 后端与图能力": "Ascend C AOT / ACLGraph PASS", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro, GDN模型", "vLLM CUDA 侧调用": "causal-conv1d CUDA", "vLLM-Ascend 950 现状(@d07c071)": "✅ 已主调 (GLM-5.3)", "SGLang CUDA 侧调用": "sgl_kernel_npu / Triton update", "SGLang 950 现状(@89cc193f)": "⚠️ AscendKDA走 sgl_kernel_npu.causal_conv1d(含投机扩展窗)", "Gap 与优先级": "P1 (需同场PK)", "当前进展与推进动作": "对比Triton快3.6x~5.2x; 需核对投机解码窗口回滚契约后评估"}, {"编号": "FLA-08", "三方算子仓": "flash-linear-attention-npu", "算子类别": "GDN (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_gated_delta_rule_fwd", "950 后端与图能力": "Ascend C AOT (Stable ABI)", "算子性质": "原生推理", "命中固定靶模型": "Qwen3-Next 等 GDN 模型 (非5 Top)", "vLLM CUDA 侧调用": "flashinfer GDN / Triton fla", "vLLM-Ascend 950 现状(@d07c071)": "✅ 已接入 (ops/gdn.py)", "SGLang CUDA 侧调用": "flashinfer GDN / Triton", "SGLang 950 现状(@89cc193f)": "❌ 未调用 (走 sgl_kernel_npu / torch_npu)", "Gap 与优先级": "P1 (通用框架)", "当前进展与推进动作": "补齐 SGLang GDN 线性注意力三方仓能力"}, {"编号": "FLA-09", "三方算子仓": "flash-linear-attention-npu", "算子类别": "GDN (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.recurrent_gated_delta_rule", "950 后端与图能力": "Ascend C AOT (Stable ABI)", "算子性质": "原生推理", "命中固定靶模型": "Qwen3-Next 等 GDN 模型 (非5 Top)", "vLLM CUDA 侧调用": "flashinfer GDN / Triton fla", "vLLM-Ascend 950 现状(@d07c071)": "✅ 已接入 (ops/gdn.py)", "SGLang CUDA 侧调用": "flashinfer GDN / Triton", "SGLang 950 现状(@89cc193f)": "❌ 未调用 (走 torch.ops.npu.recurrent_gated_delta_rule)", "Gap 与优先级": "P1 (通用框架)", "当前进展与推进动作": "与 torch_npu 官方 GDN decode 同场 PK 后决策"}, {"编号": "FLA-10", "三方算子仓": "flash-linear-attention-npu", "算子类别": "GDN (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_gated_delta_rule_fwd_prepare", "950 后端与图能力": "Ascend C AOT", "算子性质": "原生推理", "命中固定靶模型": "GDN 拆分场景", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "P2 (拆分备选)", "当前进展与推进动作": "优先融合入口 FLA-08"}, {"编号": "FLA-11", "三方算子仓": "flash-linear-attention-npu", "算子类别": "GDN (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_gated_delta_rule_fwd_h", "950 后端与图能力": "Ascend C AOT", "算子性质": "原生推理", "命中固定靶模型": "GDN 拆分场景", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "P2 (拆分备选)", "当前进展与推进动作": "优先融合入口 FLA-08"}, {"编号": "FLA-12", "三方算子仓": "flash-linear-attention-npu", "算子类别": "GDN (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_fwd_h", "950 后端与图能力": "Ascend C AOT", "算子性质": "原生推理", "命中固定靶模型": "GDN 拆分场景", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "P2 (拆分备选)", "当前进展与推进动作": "优先融合入口 FLA-08"}, {"编号": "FLA-13", "三方算子仓": "flash-linear-attention-npu", "算子类别": "GDN (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.chunk_fwd_o", "950 后端与图能力": "Ascend C AOT", "算子性质": "原生推理", "命中固定靶模型": "GDN 拆分场景", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "P2 (拆分备选)", "当前进展与推进动作": "优先融合入口 FLA-08"}, {"编号": "FLA-14", "三方算子仓": "flash-linear-attention-npu", "算子类别": "GDN (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.solve_tri", "950 后端与图能力": "Ascend C AOT", "算子性质": "原生推理", "命中固定靶模型": "GDN 拆分场景", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "P2 (拆分备选)", "当前进展与推进动作": "优先融合入口 FLA-08"}, {"编号": "FLA-15", "三方算子仓": "flash-linear-attention-npu", "算子类别": "CP (Ascend C)", "Ascend 950 对外可用 API": "fla_npu.ops.ascendc.pre_process_fwd_kernel_merged", "950 后端与图能力": "Ascend C AOT", "算子性质": "原生推理", "命中固定靶模型": "长序列 CP 切分场景", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "❌ 未调用", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "❌ 未调用", "Gap 与优先级": "P2 (CP扩展)", "当前进展与推进动作": "后续长上下文 CP 线性注意力并行时评测"}, {"编号": "FLA-16", "三方算子仓": "flash-linear-attention-npu", "算子类别": "Triton-Ascend", "Ascend 950 对外可用 API": "fla_npu.ops.triton.l2norm / l2norm_fwd", "950 后端与图能力": "Triton-Ascend", "算子性质": "Triton推理", "命中固定靶模型": "GLM-5.3-Flash, Kimi-K3.1-Pro", "vLLM CUDA 侧调用": "Triton l2norm_fwd", "vLLM-Ascend 950 现状(@d07c071)": "❌ 未调用 (拷贝上游 Triton)", "SGLang CUDA 侧调用": "Triton l2norm_fwd", "SGLang 950 现状(@89cc193f)": "— (C=32已内置融合; track回退路径用拷贝Triton)", "Gap 与优先级": "P1 (vLLM可测)", "当前进展与推进动作": "vLLM-Ascend GLM 可测是否优于拷贝版 Triton l2norm"}, {"编号": "FLA-17", "三方算子仓": "flash-linear-attention-npu", "算子类别": "Triton-Ascend", "Ascend 950 对外可用 API": "fla_npu.ops.triton.{causal_conv1d_triton, chunk_local_cumsum, chunk_scaled_dot_kkt_fwd, solve_tril_npu} (5组)", "950 后端与图能力": "Triton-Ascend", "算子性质": "Triton推理", "命中固定靶模型": "通用 FLA 辅助", "vLLM CUDA 侧调用": "Triton fla", "vLLM-Ascend 950 现状(@d07c071)": "— (已有 Ascend C 替代)", "SGLang CUDA 侧调用": "Triton fla", "SGLang 950 现状(@89cc193f)": "— (优先 Ascend C)", "Gap 与优先级": "Skip (低优)", "当前进展与推进动作": "已有更高性能 Ascend C 融合核替代"}, {"编号": "FLA-BWD", "三方算子仓": "flash-linear-attention-npu", "算子类别": "反向/废弃 (22个)", "Ascend 950 对外可用 API": "11个 *_bwd Ascend C 反向 + 11个已弃用旧拆分算子(2027-01-15移除)", "950 后端与图能力": "Ascend C", "算子性质": "训练反向/废弃", "命中固定靶模型": "无 (训练专用/日落)", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "Skip (不适用)", "当前进展与推进动作": "推理框架不接入反向算子，严禁使用日落废弃接口"}, {"编号": "FA-01", "三方算子仓": "flash-attention-npu", "算子类别": "FA3 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_3.flash_attn_with_kvcache", "950 后端与图能力": "Ascend C / CATLASS AOT (950含FP8 D=128 & 图模式)", "算子性质": "原生推理", "命中固定靶模型": "MiniMax-M3 (GQA+FP8), Step-5 (SWA D=192)", "vLLM CUDA 侧调用": "vllm_fa3 / flash_attn_with_kvcache", "vLLM-Ascend 950 现状(@d07c071)": "⚠️ 已接但非默认 (Step5/MiniMax 预留, 需测FP8/图模式)", "SGLang CUDA 侧调用": "flash_attn / FIA", "SGLang 950 现状(@89cc193f)": "⚠️ 已更新包名但默认关闭 (ascend_backend.py)", "Gap 与优先级": "P1 (高潜)", "当前进展与推进动作": "在 MiniMax-M3(BF16/FP8 D=128) 与 Step-5(D=192) 上 PK 官方 FIA"}, {"编号": "FA-02", "三方算子仓": "flash-attention-npu", "算子类别": "FA3 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_3.flash_attn_varlen_func", "950 后端与图能力": "Ascend C / CATLASS AOT (950图模式)", "算子性质": "原生推理", "命中固定靶模型": "MiniMax-M3, Step-5, 4模型ViT视觉塔", "vLLM CUDA 侧调用": "flash_attn_varlen_func (5/5模型)", "vLLM-Ascend 950 现状(@d07c071)": "❌ 未默认主调 (默认走 FIA)", "SGLang CUDA 侧调用": "flash_attn_varlen_func (含ViT)", "SGLang 950 现状(@89cc193f)": "❌ 未主调 (默认走 FIA v2)", "Gap 与优先级": "P1 (高潜)", "当前进展与推进动作": "重点测多模态 ViT 视觉塔 & GQA Prefill vs 官方 FIA"}, {"编号": "FA-03", "三方算子仓": "flash-attention-npu", "算子类别": "FA3 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_3.flash_attn_func", "950 后端与图能力": "Ascend C / CATLASS AOT", "算子性质": "原生推理", "命中固定靶模型": "稠密 MHA/GQA / ViT", "vLLM CUDA 侧调用": "flash_attn_func", "vLLM-Ascend 950 现状(@d07c071)": "❌ 未调用", "SGLang CUDA 侧调用": "flash_attn_func", "SGLang 950 现状(@89cc193f)": "❌ 未调用", "Gap 与优先级": "P2", "当前进展与推进动作": "定长场景可随 FA-02 一并评估"}, {"编号": "FA-04", "三方算子仓": "flash-attention-npu", "算子类别": "FA3 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_3.flash_attn_combine", "950 后端与图能力": "Ascend C AOT", "算子性质": "原生推理", "命中固定靶模型": "Split-KV / DCP 合并", "vLLM CUDA 侧调用": "FA3/FA4 combine", "vLLM-Ascend 950 现状(@d07c071)": "❌ 未调用 (走 npu_attention_update)", "SGLang CUDA 侧调用": "FA combine", "SGLang 950 现状(@89cc193f)": "❌ 未调用 (走 npu_attention_update/Triton)", "Gap 与优先级": "P1", "当前进展与推进动作": "与 FA-01 Split-KV Decode 配套测试"}, {"编号": "FA-05", "三方算子仓": "flash-attention-npu", "算子类别": "FA3 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_3.get_scheduler_metadata", "950 后端与图能力": "C++ Host/Device 调度表", "算子性质": "原生推理", "命中固定靶模型": "FA3 变长/分页调度", "vLLM CUDA 侧调用": "FA3 get_scheduler_metadata", "vLLM-Ascend 950 现状(@d07c071)": "⚠️ 随 FA-01 配套", "SGLang CUDA 侧调用": "FA3 metadata", "SGLang 950 现状(@89cc193f)": "⚠️ 随 FA-01 配套", "Gap 与优先级": "P1 (配套)", "当前进展与推进动作": "随 FA-01 / FA-02 同步验证"}, {"编号": "FA-06", "三方算子仓": "flash-attention-npu", "算子类别": "FA4 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_4.flash_attn_varlen_func", "950 后端与图能力": "CATLASS 950 + Flex DSL (page∈{128..1024}, FP8 Scales)", "算子性质": "原生推理", "命中固定靶模型": "MiniMax-M3 (GQA/FP8), Step-5 (SWA), ViT", "vLLM CUDA 侧调用": "FA4 CuTe _flash_attn_fwd", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "FA4 CuTe", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1 (前瞻)", "当前进展与推进动作": "950原生FA4(支持FP8 BlockScales & Flex score_mod), PK FA3 与 FIA"}, {"编号": "FA-07", "三方算子仓": "flash-attention-npu", "算子类别": "FA4 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_4.flash_attn_func", "950 后端与图能力": "CATLASS 950 + Flex DSL", "算子性质": "原生推理", "命中固定靶模型": "稠密 GQA / ViT", "vLLM CUDA 侧调用": "FA4 CuTe", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "FA4 CuTe", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P2", "当前进展与推进动作": "随 FA-06 一并评测"}, {"编号": "FA-08", "三方算子仓": "flash-attention-npu", "算子类别": "FA4 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_4.flash_attn_combine", "950 后端与图能力": "CATLASS 950 (支持 return_lse)", "算子性质": "原生推理", "命中固定靶模型": "Split-KV 合并", "vLLM CUDA 侧调用": "FA4 _combine", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "FA4 combine", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1 (配套)", "当前进展与推进动作": "随 FA-06 配套评测"}, {"编号": "FA-09", "三方算子仓": "flash-attention-npu", "算子类别": "FA4 (950)", "Ascend 950 对外可用 API": "flash_attn_npu_4.get_scheduler_metadata", "950 后端与图能力": "C++ Host Tiler (950)", "算子性质": "原生推理", "命中固定靶模型": "FA4 变长分页调度", "vLLM CUDA 侧调用": "FA4 metadata", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "FA4 metadata", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1 (配套)", "当前进展与推进动作": "随 FA-06 配套评测"}, {"编号": "FA-NA", "三方算子仓": "flash-attention-npu", "算子类别": "非950/不支持", "Ascend 950 对外可用 API": "flash_attn_npu (v2) 与 MLA 能力", "950 后端与图能力": "仅 910B/C", "算子性质": "不支持950", "命中固定靶模型": "无 (950不可用)", "vLLM CUDA 侧调用": "FA2 / FlashMLA", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "FA2 / FlashMLA", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "Skip (950不支持)", "当前进展与推进动作": "950 MLA 必须走 flashinfer-ascend 或官方 CANN"}, {"编号": "FI-01", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.mixed_quant_sparse_flash_mla", "950 后端与图能力": "catlass_dsl (JIT) / capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "trtllm_batch_decode_with_kv_cache_mla / sparse_mla", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 cann_ops_transformer / _C_ascend)", "SGLang CUDA 侧调用": "trtllm_batch_decode_sparse_mla_dsv4", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 sgl_kernel_npu / torch_npu)", "Gap 与优先级": "P0 (Batch 2首选)", "当前进展与推进动作": "本机已有 DSV4-Flash 权重! 950优先PK官方 sparse_mla"}, {"编号": "FI-02", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.mla_prolog_950", "950 后端与图能力": "catlass_dsl (JIT) / capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "concat_mla_kv_quant_fp8 / mla prolog", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 _C_ascend.mla_preprocess)", "SGLang CUDA 侧调用": "MLA prolog CUDA", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 torch_npu.npu_mla_prolog_v3)", "Gap 与优先级": "P0 (Batch 2首选)", "当前进展与推进动作": "单MIX核融合QA/KV投影+RMSNorm+量化+RoPE+KV写回, 图模式安全"}, {"编号": "FI-03", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.mla_epilogue_950", "950 后端与图能力": "catlass_dsl (JIT) / capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "MLA epilogue / o_proj", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (拆散投影)", "SGLang CUDA 侧调用": "MLA epilogue", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (拆散投影)", "Gap 与优先级": "P0 (Batch 2首选)", "当前进展与推进动作": "融合反RoPE+MXFP8量化+两级投影, 图模式安全"}, {"编号": "FI-04", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.compressor", "950 后端与图能力": "catlass_dsl (JIT) / capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "DSV4 KV compressor", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 _C_ascend.compressor)", "SGLang CUDA 侧调用": "DSV4 compressor", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 Triton low_ratio_compress)", "Gap 与优先级": "P0 (Batch 2首选)", "当前进展与推进动作": "SGLang走Triton压缩器, 替换为CATLASS原生核预期收益极高"}, {"编号": "FI-05", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.mega_gate", "950 后端与图能力": "ascendc AOT / Supported", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "MoE gate + TopK", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (拆散投影+TopK)", "SGLang CUDA 侧调用": "MoE gate + TopK", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (拆散投影+TopK)", "Gap 与优先级": "P0 (Batch 2)", "当前进展与推进动作": "AOT原生核无JIT冷启动, 融合BF16门控投影+TopK路由+副本映射"}, {"编号": "FI-06", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.mega_mhc", "950 后端与图能力": "ascendc AOT / 预热后支持NPUGraph", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "mHC 融合算子", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (拆散 mHC)", "SGLang CUDA 侧调用": "Triton/TileLang mhc", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走自研 Triton/TileLang mhc)", "Gap 与优先级": "P0 (Batch 2)", "当前进展与推进动作": "四路残差混合+RMSNorm+MXFP8量化大融合"}, {"编号": "FI-07", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.bf16_gemm", "950 后端与图能力": "ascendc AOT", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "flashinfer.mm_bf16", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 vllm.unquantized_gemm)", "SGLang CUDA 侧调用": "bf16_tiled_small_m_gemm", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走小M Triton/CANN GEMM)", "Gap 与优先级": "P0 (Batch 2)", "当前进展与推进动作": "针对DSV4.1 C2与LM Head固定K/N动态M定制AOT核"}, {"编号": "FI-08", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.fp8_gemm", "950 后端与图能力": "ascendc AOT", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "flashinfer.mm_mxfp8", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 CANN FP8 GEMM)", "SGLang CUDA 侧调用": "FP8 GEMM", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 CANN FP8 GEMM)", "Gap 与优先级": "P0 (Batch 2)", "当前进展与推进动作": "针对Q-A/SWA-KV MXFP8/MXFP4动态切块定制AOT核"}, {"编号": "FI-09", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.quant_lightning_indexer", "950 后端与图能力": "catlass_dsl (JIT) / NOT_CAPTURABLE", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "FP4/FP8 Indexer", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 _C_ascend.npu_quant_lightning_indexer_v2/v3)", "SGLang CUDA 侧调用": "FP4 Indexer", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 Triton fp4_indexer / torch_npu)", "Gap 与优先级": "P0 (注意图约束)", "当前进展与推进动作": "MXFP4稠密Decode索引器; 需评估NOT_CAPTURABLE对图捕获影响"}, {"编号": "FI-10", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.quant_sparse_lightning_indexer", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash", "vLLM CUDA 侧调用": "Sparse Indexer", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "Sparse Indexer", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P0 (Batch 2)", "当前进展与推进动作": "MXFP4分页稀疏索引器, 支持候选KV快照复用"}, {"编号": "FI-11", "三方算子仓": "flashinfer-ascend", "算子类别": "DSV4.1 专属", "Ascend 950 对外可用 API": "flashinfer.deepseek_v4_1.engram_gate_fwd", "950 后端与图能力": "tilelang (JIT)", "算子性质": "原生推理", "命中固定靶模型": "DeepSeek-V4.1-Flash (Engram 2层)", "vLLM CUDA 侧调用": "Engram gate", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "Engram gate", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1", "当前进展与推进动作": "仅2层占比相对小, 需确认 tilelang JIT 依赖与图兼容性"}, {"编号": "FI-12", "三方算子仓": "flashinfer-ascend", "算子类别": "GLM-5 专属", "Ascend 950 对外可用 API": "flashinfer.glm_v5.quant_sparse_flash_attention", "950 后端与图能力": "catlass_dsl (JIT) / 预热后 capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash (11层全注意力)", "vLLM CUDA 侧调用": "sparse flash attn", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 _C_ascend.npu_kv_quant_sparse_flash_attention_vllm)", "SGLang CUDA 侧调用": "sparse flash attn", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 torch_npu.npu_kv_quant_sparse_flash_attention)", "Gap 与优先级": "P0 (Batch 3)", "当前进展与推进动作": "单路656B FP8稀疏注意力, 支持图捕获, 对标官方QSFA"}, {"编号": "FI-13", "三方算子仓": "flashinfer-ascend", "算子类别": "GLM-5 专属", "Ascend 950 对外可用 API": "flashinfer.glm_v5.mixed_quant_sparse_flash_mla", "950 后端与图能力": "catlass_dsl (JIT) / 预热后 capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash", "vLLM CUDA 侧调用": "mixed sparse MLA", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 cann_ops_transformer)", "SGLang CUDA 侧调用": "mixed sparse MLA", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P0 (Batch 3)", "当前进展与推进动作": "双路CSA 656B FP8稀疏MLA, 128滑窗+稀疏共享softmax, 支持图捕获"}, {"编号": "FI-14", "三方算子仓": "flashinfer-ascend", "算子类别": "GLM-5 专属", "Ascend 950 对外可用 API": "flashinfer.glm_v5.lightning_indexer", "950 后端与图能力": "catlass_dsl (JIT, 950PR/DT差异化分核)", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash", "vLLM CUDA 侧调用": "lightning indexer", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 _C_ascend QLI)", "SGLang CUDA 侧调用": "lightning indexer", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 torch_npu.npu_lightning_indexer)", "Gap 与优先级": "P0 (Batch 3)", "当前进展与推进动作": "针对950DT与950PR分别做分核调优"}, {"编号": "FI-15", "三方算子仓": "flashinfer-ascend", "算子类别": "GLM-5 专属", "Ascend 950 对外可用 API": "flashinfer.glm_v5.sparse_flash_attention", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash (BF16)", "vLLM CUDA 侧调用": "sparse flash attn", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "sparse flash attn", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1", "当前进展与推进动作": "BF16 16K连续/分页稀疏注意力"}, {"编号": "FI-16", "三方算子仓": "flashinfer-ascend", "算子类别": "GLM-5 专属", "Ascend 950 对外可用 API": "flashinfer.glm_v5.sparse_flash_mla_csa", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash", "vLLM CUDA 侧调用": "sparse MLA CSA", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "sparse MLA CSA", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1", "当前进展与推进动作": "双KV稀疏MLA + 独立RoPE"}, {"编号": "FI-17", "三方算子仓": "flashinfer-ascend", "算子类别": "GLM-5 专属", "Ascend 950 对外可用 API": "flashinfer.glm_v5.mixed_qsfa_gather", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3-Flash (Host-Hot 混合KV)", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1", "当前进展与推进动作": "Host池compact回填 + 2048-token FP8 QSFA融合"}, {"编号": "FI-18", "三方算子仓": "flashinfer-ascend", "算子类别": "GLM-5 反向 (2个)", "Ascend 950 对外可用 API": "flashinfer.glm_v5.{sparse_flash_attention_grad, sparse_flash_mla_grad}", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "训练反向", "命中固定靶模型": "GLM-5 训练", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "—", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "—", "Gap 与优先级": "Skip (训练反向)", "当前进展与推进动作": "推理框架不适用"}, {"编号": "FI-19", "三方算子仓": "flashinfer-ascend", "算子类别": "Kimi-K3.1 专属", "Ascend 950 对外可用 API": "flashinfer.kimi_v3_1.grouped_matmul_situ_quant", "950 后端与图能力": "catlass_dsl (JIT, 950DT验证)", "算子性质": "原生推理", "命中固定靶模型": "Kimi-K3.1-Pro (92层 896专家 MoE)", "vLLM CUDA 侧调用": "flashinfer FP4/FP8 MoE", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 _C_ascend.grouped_matmul_situ_quant_weight_nz)", "SGLang CUDA 侧调用": "MoE GroupedMatMul", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 CANN MoE)", "Gap 与优先级": "P1 (Kimi热点)", "当前进展与推进动作": "MXFP8×MXFP4融合反量化+SiTU+动态量化, Kimi MoE核心热点"}, {"编号": "FI-20", "三方算子仓": "flashinfer-ascend", "算子类别": "Kimi-K3.1 专属", "Ascend 950 对外可用 API": "flashinfer.kimi_v3_1.indexer_prolog", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "原生推理", "命中固定靶模型": "Kimi-K3.1-Pro (Decode Indexer)", "vLLM CUDA 侧调用": "Indexer prolog", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "Indexer prolog", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1 (Kimi热点)", "当前进展与推进动作": "T=1..256 Indexer前处理+分页FP8 K-cache原地更新"}, {"编号": "FI-21", "三方算子仓": "flashinfer-ascend", "算子类别": "Step-5 专属", "Ascend 950 对外可用 API": "flashinfer.step_v5.swa_prolog", "950 后端与图能力": "catlass_dsl (JIT) / Supported", "算子性质": "原生推理", "命中固定靶模型": "Step-5 (72层 SWA D=192)", "vLLM CUDA 侧调用": "SWA prolog", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (Step-5 刚合入主干)", "SGLang CUDA 侧调用": "— (Step-5 刚合入)", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1 (Step-5)", "当前进展与推进动作": "BF16投影+QK Norm+RoPE+FP8分页KV原地写回"}, {"编号": "FI-22", "三方算子仓": "flashinfer-ascend", "算子类别": "Step-5 专属", "Ascend 950 对外可用 API": "flashinfer.step_v5.gbsa_prolog", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "原生推理", "命中固定靶模型": "Step-5 (23层 GBSA 稀疏层)", "vLLM CUDA 侧调用": "GBSA prolog", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1 (Step-5)", "当前进展与推进动作": "稀疏层投影+归一化+RoPE+FP8分页KV+verify摘要"}, {"编号": "FI-23", "三方算子仓": "flashinfer-ascend", "算子类别": "Step-5 专属", "Ascend 950 对外可用 API": "flashinfer.step_v5.index_region_score", "950 后端与图能力": "ascendc AOT", "算子性质": "原生推理", "命中固定靶模型": "Step-5 (区域稀疏打分)", "vLLM CUDA 侧调用": "Region score", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1 (Step-5)", "当前进展与推进动作": "AOT原生核, FP8 D256 / BF16 D128/256 分页区域打分+TopK"}, {"编号": "FI-24", "三方算子仓": "flashinfer-ascend", "算子类别": "通用 Attention", "Ascend 950 对外可用 API": "flashinfer.attention.quant_flash_attn (+ _metadata)", "950 后端与图能力": "ascendc AOT / capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "INT8/C4A4 量化 GQA 模型", "vLLM CUDA 侧调用": "flashinfer quant attn", "vLLM-Ascend 950 现状(@d07c071)": "✅ 最新main已接入 (vllm-ascend@d07c071)", "SGLang CUDA 侧调用": "quant attn", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P2 (SGLang按需)", "当前进展与推进动作": "vllm-ascend 已接入; SGLang 按模型量化需求评估"}, {"编号": "FI-25", "三方算子仓": "flashinfer-ascend", "算子类别": "通用 Attention", "Ascend 950 对外可用 API": "flashinfer.attention.mixed_quant_flash_attn (+ _metadata)", "950 后端与图能力": "ascendc AOT", "算子性质": "原生推理", "命中固定靶模型": "BF16 Q / FP4 KV 混合量化 GQA", "vLLM CUDA 侧调用": "mixed quant attn", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "mixed quant attn", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P2", "当前进展与推进动作": "BF16 Q + FP4 KV 混合量化场景评测"}, {"编号": "FI-26", "三方算子仓": "flashinfer-ascend", "算子类别": "通用 Attention", "Ascend 950 对外可用 API": "flashinfer.attention.mla_prolog_opt", "950 后端与图能力": "catlass_dsl (JIT)", "算子性质": "原生推理", "命中固定靶模型": "通用 MXFP8 MLA 模型", "vLLM CUDA 侧调用": "MLA prolog", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "MLA prolog", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P1", "当前进展与推进动作": "通用 MXFP8 MLA 前处理(656B 分页缓存), 对标 npu_mla_prolog_v3"}, {"编号": "FI-27", "三方算子仓": "flashinfer-ascend", "算子类别": "通用 Attention", "Ascend 950 对外可用 API": "flashinfer.attention.quant_lightning_indexer", "950 后端与图能力": "catlass_dsl (JIT) / capture_safe ✅", "算子性质": "原生推理", "命中固定靶模型": "GLM-5.3 / 通用 MXFP8 PA128 QLI", "vLLM CUDA 侧调用": "QLI", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "QLI", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P0 (Batch 3)", "当前进展与推进动作": "支持非DCP与DCP双模式且 capture_safe, 极具通用替换价值"}, {"编号": "FI-28", "三方算子仓": "flashinfer-ascend", "算子类别": "通用 Norm", "Ascend 950 对外可用 API": "flashinfer.norm.gemma_fused_add_rmsnorm", "950 后端与图能力": "triton (JIT)", "算子性质": "Triton推理", "命中固定靶模型": "MiniMax-M3 (全层 Gemma RMSNorm)", "vLLM CUDA 侧调用": "flashinfer.gemma_fused_add_rmsnorm", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用 (走 _C_ascend.npu_gemma_rms_norm + add)", "SGLang CUDA 侧调用": "gemma_rmsnorm", "SGLang 950 现状(@89cc193f)": "❌ 0调用 (走 torch_npu.npu_gemma_rms_norm + add)", "Gap 与优先级": "P1 (MiniMax)", "当前进展与推进动作": "PK 官方 npu_gemma_rms_norm + residual add"}, {"编号": "FI-29", "三方算子仓": "flashinfer-ascend", "算子类别": "通用 GEMM", "Ascend 950 对外可用 API": "flashinfer.gemm.mixed_quant_group_matmul_activation_quant_down", "950 后端与图能力": "ascendc AOT", "算子性质": "原生推理", "命中固定靶模型": "W2/W4 混合量化 MoE", "vLLM CUDA 侧调用": "mixed quant MoE", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "mixed quant MoE", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P2", "当前进展与推进动作": "按 W2/W4 模型需求评测"}, {"编号": "FI-30", "三方算子仓": "flashinfer-ascend", "算子类别": "通用验证核 (3个)", "Ascend 950 对外可用 API": "flashinfer.{ascendc.single_prefill_catlass, gemm.matmul, gemm.matmul_bias_silu}", "950 后端与图能力": "ascendc / catlass_dsl / triton", "算子性质": "原生推理(小Shape)", "命中固定靶模型": "仅小尺寸验证 (M/N/K≤256, S/T≤512)", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "❌ 0调用", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "Skip (Shape受限)", "当前进展与推进动作": "尺寸 envelope 过小(≤256/512), 不满足大模型生产 shape"}, {"编号": "FI-31", "三方算子仓": "flashinfer-ascend", "算子类别": "HY V4 (非5 Top, 3个)", "Ascend 950 对外可用 API": "flashinfer.hy_v4.{key_pool_norm, pool_key_indexer, pool_key_indexer_metadata}", "950 后端与图能力": "ascendc AOT", "算子性质": "原生推理", "命中固定靶模型": "混元 V4 (非本次5 Top)", "vLLM CUDA 侧调用": "—", "vLLM-Ascend 950 现状(@d07c071)": "✅ 最新main已接入 (hy_v4)", "SGLang CUDA 侧调用": "—", "SGLang 950 现状(@89cc193f)": "❌ 0调用", "Gap 与优先级": "P2 (非5 Top)", "当前进展与推进动作": "不在5 Top范围, vllm-ascend 已接入"}, {"编号": "FI-CANN", "三方算子仓": "flashinfer-ascend", "算子类别": "CANN 透传壳 (40个)", "Ascend 950 对外可用 API": "Sampling(10): chain_speculative/min_p/top_k/top_p/top_k_top_p/logits/probs/mask/renorm; RoPE(6): apply_rope(_inplace/_pos_ids/_cos_sin_cache); Attention(6): single/batch prefill/decode + cudnn_batch_decode; GEMM(5): mm_bf16/bmm_bf16/bmm_fp8/gemm_fp8_nt_groupwise/segment_gemm; Norm(4): rmsnorm/fused_add_rmsnorm/gemma_rmsnorm/layernorm; MoE(3): cutlass_fused_moe/trtllm_fp8_{block,per_tensor}_scale_moe; Act(3): silu/gelu/gelu_tanh_and_mul; Cascade(2): merge_state(s); Page(1): append_paged_kv_cache", "950 后端与图能力": "backend='cann' (无自研kernel, NOT_CAPTURABLE居多)", "算子性质": "CANN透传", "命中固定靶模型": "无性能增益 (底层直调官方 CANN)", "vLLM CUDA 侧调用": "CUDA flashinfer 18/17个主调API中大量属此类", "vLLM-Ascend 950 现状(@d07c071)": "❌ 不应替换(框架已直调CANN)", "SGLang CUDA 侧调用": "CUDA flashinfer 主调", "SGLang 950 现状(@89cc193f)": "❌ 不应替换(框架已直调CANN)", "Gap 与优先级": "Skip (严禁误替换)", "当前进展与推进动作": "底层仍调官方 CANN/TorchNPU 且多一层 Python routing, 无性能优势"}];
+let activeRepo = "ALL";
+let activePrio = "ALL";
+
+function badgeClass(p) {
+  if (p.includes("标杆完成")) return "b-ok";
+  if (p.startsWith("P0")) return "b-p0";
+  if (p.startsWith("P1")) return "b-p1";
+  if (p.startsWith("P2")) return "b-p2";
+  return "b-skip";
+}
+function prioBucket(p) {
+  if (p.startsWith("P0")) return "P0";
+  if (p.startsWith("P1")) return "P1";
+  if (p.startsWith("P2")) return "P2";
+  return "Skip";
+}
+function esc(s) {
+  return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+function render() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const filtered = ROWS.filter(r => {
+    if (activeRepo !== "ALL" && r["三方算子仓"] !== activeRepo) return false;
+    if (activePrio !== "ALL" && prioBucket(r["Gap 与优先级"]) !== activePrio) return false;
+    if (q && !Object.values(r).join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("rowCount").textContent = `显示 ${filtered.length} / ${ROWS.length} 项`;
+  document.getElementById("matrixBody").innerHTML = filtered.map(r => `
+    <tr>
+      <td class="mono">${esc(r["编号"])}</td>
+      <td><strong>${esc(r["三方算子仓"].replace("flash-linear-attention-npu","fla_npu"))}</strong><br><span style="color:var(--muted)">${esc(r["算子类别"])}</span></td>
+      <td><code>${esc(r["Ascend 950 对外可用 API"])}</code></td>
+      <td>${esc(r["950 后端与图能力"])}</td>
+      <td>${esc(r["命中固定靶模型"])}</td>
+      <td><span style="color:var(--muted)">CUDA:</span> ${esc(r["vLLM CUDA 侧调用"])}<br><strong>950:</strong> ${esc(r["vLLM-Ascend 950 现状(@d07c071)"])}</td>
+      <td><span style="color:var(--muted)">CUDA:</span> ${esc(r["SGLang CUDA 侧调用"])}<br><strong>950:</strong> ${esc(r["SGLang 950 现状(@89cc193f)"])}</td>
+      <td><span class="badge ${badgeClass(r["Gap 与优先级"])}">${esc(r["Gap 与优先级"])}</span></td>
+      <td>${esc(r["当前进展与推进动作"])}</td>
+    </tr>
+  `).join("");
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+document.querySelectorAll("[data-repo]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-repo]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeRepo = btn.dataset.repo;
+    render();
+  });
+});
+document.querySelectorAll("[data-prio]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-prio]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activePrio = btn.dataset.prio;
+    render();
+  });
+});
+document.getElementById("searchBox").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>

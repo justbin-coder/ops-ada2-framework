@@ -1,0 +1,24 @@
+# Copy to configs/machines.local.yaml (gitignored) and fill in your Ascend 950 host details.
+# Never commit real IPs, container names with credentials, or GitHub tokens.
+
+default_machine: ascend950_dev
+
+machines:
+  ascend950_dev:
+    ssh_host: "<ssh-alias-or-ip>"
+    ssh_user: "<your-username>"
+    soc: "Ascend950PR"               # Ascend950PR or Ascend950DT (arch35)
+    npu_ids: [0]                     # Healthy idle NPU card IDs (check `npu-smi info` first)
+    docker_container: "<your_container_name>"
+    docker_image: "<cann-9.x-a5-image>"
+    cann_env_script: "/usr/local/Ascend/cann/set_env.sh"
+    remote_workspace: "/home1/<your-username>/ops-ada2-framework"
+    container_workspace: "/workspace"
+    pypi_index: "https://mirrors.huaweicloud.com/repository/pypi/simple"
+    ascend_wheel_index: "https://mirrors.huaweicloud.com/ascend/repos/pypi/"
+    model_weights:
+      DeepSeek-V4.1-Flash: "/path/to/DeepSeek-V4-Flash"
+      GLM-5.3-Flash: "/path/to/GLM-5.3-Flash"
+      Kimi-K3.1-Pro: "/path/to/Kimi-K3.1-Pro"
+      MiniMax-M3: "/path/to/MiniMax-M3"
+      Step-5: "/path/to/Step-5"

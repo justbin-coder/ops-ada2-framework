@@ -1,0 +1,76 @@
+# 5 Top fixed-target model geometries and production TP/DP shapes on Ascend 950 (arch35).
+
+models:
+  GLM-5.3-Flash:
+    total_layers: 45
+    deploy: "TP8 (W8A8-MXFP8, FP8 KV, MTP)"
+    kda:
+      layers: 34
+      num_heads_local: 8          # 64 / TP8
+      head_dim: 128
+      conv_dim_local: 3072        # 3 * 8 * 128
+      conv_kernel_size: 4
+      lower_bound: -5.0
+      decode_batches: [1, 8, 32, 64, 128]
+      prefill_seqlens: [512, 2048, 8192, 16384]
+    sparse_mla:
+      layers: 11
+      num_heads_local: 8
+      qk_nope_head_dim: 256
+      kv_lora_rank: 512
+      topk: 2048
+
+  Kimi-K3.1-Pro:
+    total_layers: 93
+    deploy: "TP8 (92 MoE layers, 896 experts)"
+    kda:
+      layers: 69
+      num_heads_local: 12         # 96 / TP8
+      head_dim: 128
+      conv_dim_local: 4608        # 3 * 12 * 128
+      conv_kernel_size: 4
+      lower_bound: -5.0
+      decode_batches: [1, 8, 32, 64, 128]
+      prefill_seqlens: [512, 2048, 8192]
+    moe_gmm:
+      k_dim: 3584
+      n_dim: 6144
+      local_experts: [14, 28]
+
+  DeepSeek-V4.1-Flash:
+    total_layers: 40
+    deploy: "DP8/TP1/EP8 (Native FP8/FP4, dspark MTP5)"
+    mla:
+      num_heads: 64
+      head_dim: 512
+      rope_dim: 64
+      q_lora_rank: 1280
+      o_lora_rank: 1024
+      topk: 512
+      swa_window: 128
+      decode_batches: [1, 16, 64, 128]
+    indexer:
+      num_heads: 32
+      head_dim: 128
+    mhc:
+      hidden_sizes: [5120, 7168]
+      hc_mult: 4
+
+  MiniMax-M3:
+    total_layers: 60
+    deploy: "DP2xTP4 (MXFP8, FP8 KV Cache)"
+    gqa:
+      num_q_heads_local: 16
+      num_kv_heads_local: 1
+      head_dim: 128
+      kv_dtypes: ["bfloat16", "float8_e4m3fn"]
+      context_lens: [1024, 8192, 32768, 131072]
+
+  Step-5:
+    total_layers: 95
+    deploy: "72 SWA + 23 GBSA/CSA layers"
+    swa:
+      num_q_heads_local: 16
+      num_kv_heads_local: 1
+      head_dim: 192
+      window_size: 512

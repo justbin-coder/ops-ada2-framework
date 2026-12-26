@@ -1,0 +1,52 @@
+# Community-grounded accuracy tolerance profiles for Ascend 950 operator verification.
+# Every profile cites its upstream framework test origin so reviewers can audit directly.
+
+profiles:
+  sglang_kda_decode:
+    source: "sglang/test/registered/attention/test_kda_decode_flashinfer.py & kda_attention.py"
+    output:
+      max_abs: 1.0e-2
+      mean_abs: 1.0e-3
+      atol: 3.0e-2
+      rtol: 3.0e-2
+      rel_l2: 5.0e-2
+      min_cos_sim: 0.9999
+    state:
+      max_abs: 5.0e-2
+      mean_abs: 5.0e-3
+      atol: 3.0e-2
+      rtol: 3.0e-2
+      rel_l2: 5.0e-2
+      min_cos_sim: 0.9999
+    aclgraph_vs_eager:
+      atol: 1.0e-4
+      rtol: 1.0e-4
+
+  sglang_kda_prefill:
+    source: "sglang/test/registered/attention/test_kda_prefill_flashinfer.py & kda_attention.py (KDA_ATOL=3e-2)"
+    output:
+      atol: 3.0e-2
+      rtol: 3.0e-2
+      rel_l2: 5.0e-2
+      min_cos_sim: 0.9999
+    state:
+      atol: 3.0e-2
+      rtol: 3.0e-2
+      rel_l2: 5.0e-2
+      min_cos_sim: 0.9999
+
+  bf16_attention_standard:
+    source: "flash-attention-npu & sglang attention unit tests"
+    output:
+      atol: 2.0e-2
+      rtol: 2.0e-2
+      rel_l2: 2.0e-2
+      min_cos_sim: 0.9995
+
+  fp8_fp4_quant_attention:
+    source: "flashinfer-ascend mixed_quant_sparse_flash_mla & quant_lightning_indexer tests"
+    output:
+      atol: 5.0e-2
+      rtol: 5.0e-2
+      rel_l2: 5.0e-2
+      min_cos_sim: 0.995

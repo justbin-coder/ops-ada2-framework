@@ -1,0 +1,64 @@
+# Batch 2 Spec Template (Next Priority: DeepSeek-V4.1-Flash x flashinfer-ascend on Ascend 950)
+
+task_id: sglang-flashinfer-dsv41-mla
+batch: Batch-2
+status: planned
+framework: sglang
+upstream_repo: sgl-project/sglang
+branch: feat/npu-dsv41-flashinfer-mla
+
+third_party:
+  repo: "https://atomgit.com/ascend/flashinfer-ascend"
+  package: "flashinfer-ascend-a5 (plus ascend-catlass for catlass_dsl JIT)"
+  optional_import: true
+
+target_soc: Ascend950
+soc_gate: "is_npu_arch35()"
+target_models:
+  - DeepSeek-V4.1-Flash
+
+operators:
+  - name: mixed_quant_sparse_flash_mla
+    baseline: "sgl_kernel_npu / torch_npu sparse MLA"
+    candidate: "flashinfer.deepseek_v4_1.mixed_quant_sparse_flash_mla"
+    tolerance_profile: fp8_fp4_quant_attention
+    aclgraph_declared: capture_safe
+
+  - name: mla_prolog_950
+    baseline: "torch_npu.npu_mla_prolog_v3"
+    candidate: "flashinfer.deepseek_v4_1.mla_prolog_950"
+    tolerance_profile: fp8_fp4_quant_attention
+    aclgraph_declared: capture_safe
+
+  - name: mla_epilogue_950
+    baseline: "unfused inverse-RoPE + MXFP8 quant + projections"
+    candidate: "flashinfer.deepseek_v4_1.mla_epilogue_950"
+    tolerance_profile: fp8_fp4_quant_attention
+    aclgraph_declared: capture_safe
+
+  - name: compressor
+    baseline: "sglang Triton low_ratio_compress"
+    candidate: "flashinfer.deepseek_v4_1.compressor"
+    tolerance_profile: bf16_attention_standard
+    aclgraph_declared: capture_safe
+
+  - name: mega_gate
+    baseline: "unfused gate proj + TopK routing"
+    candidate: "flashinfer.deepseek_v4_1.mega_gate"
+    tolerance_profile: bf16_attention_standard
+    aclgraph_declared: check_on_950
+
+  - name: mega_mhc
+    baseline: "sglang Triton/TileLang mhc"
+    candidate: "flashinfer.deepseek_v4_1.mega_mhc"
+    tolerance_profile: bf16_attention_standard
+    aclgraph_declared: capture_safe_after_warmup
+
+gates:
+  min_speedup_p50: 1.10
+  l2_flush_mb: 256
+  trials: 21
+  require_aclgraph: true
+  require_golden_fp32: true
+  require_e2e_kl_check: true
+  require_community_lint: true

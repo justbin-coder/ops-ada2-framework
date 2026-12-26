@@ -1,0 +1,21 @@
+# Local framework checkouts & worktrees (managed via harness/workspace_init.py)
+repos/
+workspaces/
+
+# Local machine credentials, IPs, container configs (never commit!)
+configs/machines.local.yaml
+*.local.yaml
+.env
+.env.*
+
+# Legacy standalone giant report (kept locally if needed; reports/ holds versioned outputs)
+Ascend950_三方算子仓替换全景分析报告.html
+
+# Python / OS / Editor artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store
+*.log
+tmp/
