@@ -1,0 +1,368 @@
+{
+  "program": {
+    "title": "Ascend 950 三方算子仓 → 推理框架适配介入 Pipeline 进度看板",
+    "subtitle": "覆盖 flash-linear-attention-npu · flash-attention-npu · flashinfer-ascend → SGLang / vLLM-Ascend 全链路交付跟踪",
+    "overall_goal": "基于真实 Ascend 950 (arch35) 单算子与整网 E2E 实测证据，按 SGLang / vLLM-Ascend 社区四道合入门禁（G1–G4），有序完成 3 大三方算子仓 63 项 950 有效推理算子的评估、替换、验证与上游 PR 合入。",
+    "hardware_baseline": "Ascend 950 (arch35) · 全仓 152 项 NPU 算子（910: 94 · 950: 130 · 960DT: 18）→ 950 有效推理池 63 项",
+    "updated_at": "2026-12-27 19:40"
+  },
+  "stages": [
+    {
+      "key": "gap_audit",
+      "code": "S1",
+      "name": "Gap 审计对标",
+      "short": "Gap 审计",
+      "desc": "核验三方仓 950 API 与框架当前调用基线 Gap，明确排除 CANN 透传/反向/日落项"
+    },
+    {
+      "key": "single_op_bench",
+      "code": "S2",
+      "name": "单算子精度性能",
+      "short": "单算子评测",
+      "desc": "950 真机 256MB L2-Flush 21次 P50 + ACLGraph 捕获回放 + FP32 Golden 双 Oracle"
+    },
+    {
+      "key": "framework_integrate",
+      "code": "S3",
+      "name": "社区规范接入",
+      "short": "规范接入",
+      "desc": "软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册"
+    },
+    {
+      "key": "pr_submitted",
+      "code": "S4",
+      "name": "提单 PR",
+      "short": "提交 PR",
+      "desc": "按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据"
+    },
+    {
+      "key": "e2e_verify",
+      "code": "S5",
+      "name": "模型整网验证",
+      "short": "整网 E2E",
+      "desc": "950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM"
+    },
+    {
+      "key": "community_review",
+      "code": "S6",
+      "name": "评审与默认切换",
+      "short": "社区评审",
+      "desc": "响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI"
+    },
+    {
+      "key": "pr_merged",
+      "code": "S7",
+      "name": "PR 合入主干",
+      "short": "PR 合入",
+      "desc": "上游主干正式 Merge，形成稳定框架收益与团队可复用资产"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "sglang-fla-npu-kda",
+      "batch": "Batch 1",
+      "priority": "P0 · 标杆",
+      "title": "SGLang × fla_npu：KDA Decode + Fused C=32 Prefill",
+      "framework": "SGLang",
+      "op_repo": "flash-linear-attention-npu",
+      "operators": [
+        "fla_npu.ops.ascendc.recurrent_kda",
+        "fla_npu.ops.ascendc.chunk_kda_fwd (C=32 Fused)"
+      ],
+      "target_models": [
+        "GLM-5.3-Flash",
+        "Kimi-K3.1-Pro",
+        "Kimi-Linear-48B"
+      ],
+      "owner": "justbin-coder",
+      "pr_number": "sgl-project/sglang#61830",
+      "pr_url": "https://github.com/sgl-project/sglang/pull/61830",
+      "pr_state": "Ready (Opt-in)",
+      "metrics_summary": "Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · 回归 UT 19/19 + 新单测 5/5 PASS",
+      "next_action": "审视 ccv (deepseek-v4-1-flash-261214) 在 950 节点跑出的 Track B + Track A 整网 E2E 日志与报告，通过后跟进社区评审与 Step 2 默认切换",
+      "updated_at": "2026-12-27 19:40",
+      "nodes": {
+        "gap_audit": {
+          "status": "done",
+          "date": "2026-12-26",
+          "evidence": "确认 SGLang 950 Decode 走 Triton、Prefill 走 5-kernel 拆分，fla_npu A5 wheel 已就绪"
+        },
+        "single_op_bench": {
+          "status": "done",
+          "date": "2026-12-26",
+          "evidence": "950 真机 L2-Flush P50 + ACLGraph：Decode 1.48x–12.82x，Prefill C=32 3.00x–7.16x（淘汰负优化 C=64），FP32 Golden 全过"
+        },
+        "framework_integrate": {
+          "status": "done",
+          "date": "2026-12-27",
+          "evidence": "新增 kda_fla_npu.py + test_kda_fla_npu.py，软导入 + is_npu_arch35() + Host cu_seqlens 零 D2H；UT 19/19 + 5/5 PASS，Lint PASS"
+        },
+        "pr_submitted": {
+          "status": "done",
+          "date": "2026-12-27",
+          "evidence": "PR #61830 已切换为路径 A（Opt-in 零默认回归风险，Commit a95235fe）并正式转 Ready for Review，已发 4 点社区评审征询"
+        },
+        "e2e_verify": {
+          "status": "in_progress",
+          "date": "2026-12-27",
+          "evidence": "已制定双轨任务书（Track B 双核全栈 + Track A Kimi-Linear 真实权重 GSM8K/KL/吞吐），正由 ccv (deepseek-v4-1-flash-261214) 在 950 /home1/justbin/ 执行"
+        },
+        "community_review": {
+          "status": "pending",
+          "date": "",
+          "evidence": "等待 SGLang NPU Maintainer 评审 Step 1 PR #61830；整网验证闭环后同步提 Step 2 默认切换 PR"
+        },
+        "pr_merged": {
+          "status": "pending",
+          "date": "",
+          "evidence": "待 Step 1 Opt-in PR #61830 与 Step 2 Default PR 正式合入 sgl-project/sglang main"
+        }
+      }
+    },
+    {
+      "id": "dsv41-flashinfer-mla-prolog",
+      "batch": "Batch 2",
+      "priority": "P0 · 下一优先",
+      "title": "SGLang & vLLM × flashinfer-ascend：DSV4.1 稀疏 MLA 4 核 + MegaGate",
+      "framework": "SGLang + vLLM-Ascend",
+      "op_repo": "flashinfer-ascend",
+      "operators": [
+        "deepseek_v4_1.mixed_quant_sparse_flash_mla",
+        "deepseek_v4_1.mla_prolog_950",
+        "deepseek_v4_1.mla_epilogue_950",
+        "deepseek_v4_1.mega_gate"
+      ],
+      "target_models": [
+        "DeepSeek-V4.1-Flash"
+      ],
+      "owner": "待认领 / 下一棒",
+      "pr_number": "",
+      "pr_url": "",
+      "pr_state": "未提单",
+      "metrics_summary": "950 本机已有 DSV4.1-Flash 权重，4 核均为 catlass_dsl 且 capture_safe",
+      "next_action": "在 950 容器验证 flashinfer-ascend + ascend-catlass 环境，启动单算子 PK 官方 CANN/_C 基线",
+      "updated_at": "2026-12-27 19:40",
+      "nodes": {
+        "gap_audit": {
+          "status": "done",
+          "date": "2026-12-26",
+          "evidence": "确认两框架 5 Top 模型对 flashinfer-ascend 调用为 0；DSV4.1 11 核全部原生支持 A5 且权重已在机"
+        },
+        "single_op_bench": {
+          "status": "pending",
+          "date": "",
+          "evidence": "待跑 L2-Flush P50 + ACLGraph vs CANN/Triton 现有实现"
+        },
+        "framework_integrate": {
+          "status": "pending",
+          "date": "",
+          "evidence": "按单算子胜出清单接入两框架并补单测"
+        },
+        "pr_submitted": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "e2e_verify": {
+          "status": "pending",
+          "date": "",
+          "evidence": "依托机上已有 DeepSeek-V4.1-Flash 权重直跑 GSM8K + KL + 吞吐闭环"
+        },
+        "community_review": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "pr_merged": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "id": "sglang-fla-npu-gdn",
+      "batch": "Batch 2",
+      "priority": "P1 · 快速可跑",
+      "title": "SGLang × fla_npu：GDN Decode & Chunk Prefill 2 核",
+      "framework": "SGLang",
+      "op_repo": "flash-linear-attention-npu",
+      "operators": [
+        "fla_npu.ops.ascendc.recurrent_gated_delta_rule",
+        "fla_npu.ops.ascendc.chunk_gated_delta_rule_fwd"
+      ],
+      "target_models": [
+        "Qwen3-Next / GDN 系列"
+      ],
+      "owner": "待认领",
+      "pr_number": "",
+      "pr_url": "",
+      "pr_state": "未提单",
+      "metrics_summary": "A5 wheel 现成已装入容器；vLLM-Ascend 主干已适配，SGLang 现走 torch.ops.npu",
+      "next_action": "在 950 直接同场 PK fla_npu GDN vs torch.ops.npu.recurrent_gated_delta_rule，若 ≥1.10x 则按标杆接 SGLang",
+      "updated_at": "2026-12-27 19:40",
+      "nodes": {
+        "gap_audit": {
+          "status": "done",
+          "date": "2026-12-26",
+          "evidence": "确认 vLLM-Ascend 已适配 ops/gdn.py，SGLang 未接入"
+        },
+        "single_op_bench": {
+          "status": "pending",
+          "date": "",
+          "evidence": "容器已有 fla_npu 26.11.0，随时可跑单算子 PK"
+        },
+        "framework_integrate": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "pr_submitted": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "e2e_verify": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "community_review": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "pr_merged": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "id": "glm5-flashinfer-mla-mtp",
+      "batch": "Batch 3",
+      "priority": "P0 · GLM-5 补全",
+      "title": "两框架 × flashinfer + fla_npu：GLM-5 全注意力稀疏 MLA + Conv1d/MTP",
+      "framework": "SGLang + vLLM-Ascend",
+      "op_repo": "flashinfer-ascend + fla_npu",
+      "operators": [
+        "glm_v5.quant_sparse_flash_attention",
+        "glm_v5.mixed_quant_sparse_flash_mla",
+        "glm_v5.lightning_indexer",
+        "fla_npu.kda_recoverssm_commit_compact_fused"
+      ],
+      "target_models": [
+        "GLM-5.3-Flash"
+      ],
+      "owner": "待认领",
+      "pr_number": "",
+      "pr_url": "",
+      "pr_state": "未提单",
+      "metrics_summary": "与 Batch 1 KDA 拼齐 GLM-5.3 全层（KDA + 11层稀疏全注意力 + MTP 回滚）",
+      "next_action": "同步在含 sgl_kernel_npu.so 环境同场 PK causal_conv1d，并跟进 fla_npu 新版 A5 wheel",
+      "updated_at": "2026-12-27 19:40",
+      "nodes": {
+        "gap_audit": {
+          "status": "done",
+          "date": "2026-12-26",
+          "evidence": "已识别 GLM-5 6 个 flashinfer A5 核与 1 个 MTP 回滚核"
+        },
+        "single_op_bench": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "framework_integrate": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "pr_submitted": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "e2e_verify": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "community_review": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "pr_merged": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        }
+      }
+    },
+    {
+      "id": "fa3-fa4-gqa-vit-kimi-step5",
+      "batch": "Batch 4",
+      "priority": "P1 · 拓展收官",
+      "title": "两框架 × FA3/FA4 + flashinfer：MiniMax-M3 FP8 / ViT / Kimi MoE / Step-5",
+      "framework": "SGLang + vLLM-Ascend",
+      "op_repo": "flash-attention-npu + flashinfer-ascend",
+      "operators": [
+        "flash_attn_npu_{3,4}.flash_attn_*",
+        "kimi_v3_1.grouped_matmul_situ_quant",
+        "step_v5.{swa,gbsa}_prolog",
+        "norm.gemma_fused_add_rmsnorm"
+      ],
+      "target_models": [
+        "MiniMax-M3",
+        "Kimi-K3.1-Pro",
+        "Step-5",
+        "4模型 ViT"
+      ],
+      "owner": "待认领",
+      "pr_number": "",
+      "pr_url": "",
+      "pr_state": "未提单",
+      "metrics_summary": "FA3/FA4 在 950 专属 FP8 GQA 与 ViT 塔 PK 官方 FIA；Kimi MXFP8×MXFP4 MoE",
+      "next_action": "在 CANN 9.2/9.3 镜像核验 flash-attn-npu A5 wheel 与 FIA 单算子对比",
+      "updated_at": "2026-12-27 19:40",
+      "nodes": {
+        "gap_audit": {
+          "status": "done",
+          "date": "2026-12-26",
+          "evidence": "已核清 FA 950 9个版本化接口（去重5 API）及 Kimi/Step-5/MiniMax Gap"
+        },
+        "single_op_bench": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "framework_integrate": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "pr_submitted": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "e2e_verify": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "community_review": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        },
+        "pr_merged": {
+          "status": "pending",
+          "date": "",
+          "evidence": ""
+        }
+      }
+    }
+  ]
+}

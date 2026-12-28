@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ascend 950 三方算子仓 → 推理框架适配介入 Pipeline 进度看板</title>
+<style>
+  :root{
+    --red:#C00000; --red-d:#8E0A0A; --red-soft:#FBF2F2; --red-mid:#E9C5C5;
+    --t1:#111827; --t2:#3F4654; --t3:#6B7280; --t4:#9AA1AC;
+    --line:#D5D9DF; --line-l:#E8EBEF; --fill:#F4F5F7;
+    --stage:#ECEEF2; --paper:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB",sans-serif;
+    background:var(--stage);color:var(--t1);-webkit-font-smoothing:antialiased;
+    padding:20px 18px 44px;font-size:12px;line-height:1.55;
+  }
+  .page{
+    max-width:1380px;margin:0 auto;background:var(--paper);
+    box-shadow:0 12px 36px rgba(17,24,39,.09);padding:30px 38px 36px;
+  }
+  b{font-weight:700;color:var(--t1)}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px;color:var(--t1);background:#F3F4F6;padding:1px 5px;border-radius:3px;
+  }
+
+  /* 顶部标题区 */
+  .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+    border-bottom:2px solid var(--red);padding-bottom:13px;margin-bottom:16px;flex-wrap:wrap}
+  .hd h1{font-size:21px;font-weight:700;color:var(--red);line-height:1.3}
+  .hd .sub{font-size:11.5px;color:var(--t3);margin-top:4px}
+  .hd-right{text-align:right;font-size:11px;color:var(--t3)}
+  .hd-right b{color:var(--red);font-size:12px}
+
+  /* 总体目标条 */
+  .why{display:grid;grid-template-columns:126px 1fr;margin-bottom:16px;
+    background:var(--red-soft);border-left:4px solid var(--red)}
+  .why .wk{padding:11px 0 11px 14px;font-size:13px;font-weight:700;color:var(--red)}
+  .why .wv{padding:11px 16px 11px 8px;font-size:12px;color:var(--t2);line-height:1.65}
+
+  /* KPI 总览卡片 */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+  .kpi{border:1px solid var(--line);border-top:3px solid var(--red);padding:10px 12px;background:#fff}
+  .kpi.muted{border-top-color:var(--t2)}
+  .kpi .kv{font-size:22px;font-weight:700;color:var(--red);line-height:1.2}
+  .kpi.muted .kv{color:var(--t1)}
+  .kpi .kl{font-size:11px;color:var(--t3);margin-top:3px}
+
+  /* 章节头 */
+  .sec-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+    margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--red);flex-wrap:wrap}
+  .sec-hd.dark{border-bottom-color:var(--t1)}
+  .sec-hd h2{font-size:15px;font-weight:700;color:var(--red)}
+  .sec-hd.dark h2{color:var(--t1)}
+  .sec-hd .hint{font-size:11px;color:var(--t3)}
+
+  /* 筛选工具栏 */
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    margin:0 0 12px;flex-wrap:wrap}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .pill{padding:4px 10px;border:1px solid var(--line);background:#fff;color:var(--t2);
+    font-size:11.5px;font-weight:700;cursor:pointer}
+  .pill.active{background:var(--red);color:#fff;border-color:var(--red)}
+  .search{padding:4px 9px;border:1px solid var(--line);font-size:11.5px;width:220px;outline:none}
+  .search:focus{border-color:var(--red)}
+
+  /* Pipeline 卡片 */
+  .pipe-card{
+    border:1px solid var(--line);margin-bottom:14px;background:#fff;
+    border-left:4px solid var(--line);
+  }
+  .pipe-card.state-active{border-left-color:var(--red);background:#FFFCFC}
+  .pipe-card.state-merged{border-left-color:#111827}
+  .pipe-card.state-blocked{border-left-color:var(--red-d)}
+
+  .pc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 14px;background:var(--fill);border-bottom:1px solid var(--line-l);flex-wrap:wrap}
+  .pipe-card.state-active .pc-head{background:var(--red-soft)}
+  .pc-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .pc-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .batch-pill{background:var(--red);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px}
+  .prio-pill{background:#fff;border:1px solid var(--red-mid);color:var(--red-d);font-size:10.5px;font-weight:700;padding:1px 6px}
+  .pc-title{font-size:13.5px;font-weight:700;color:var(--t1)}
+  .pct-box{font-size:11px;color:var(--t2);background:#fff;border:1px solid var(--line);padding:2px 8px}
+  .pr-link{display:inline-block;padding:2px 8px;background:var(--red);color:#fff;text-decoration:none;font-size:11px;font-weight:700}
+  .pr-link:hover{background:var(--red-d)}
+  .pr-none{font-size:11px;color:var(--t4)}
+
+  .tag{display:inline-block;padding:1px 7px;font-size:10.5px;font-weight:700}
+  .t-active{background:var(--red);color:#fff}
+  .t-pr{background:var(--red-soft);color:var(--red);border:1px solid var(--red-mid)}
+  .t-merged{background:var(--t1);color:#fff}
+  .t-blocked{background:var(--red-d);color:#fff}
+  .t-plan{background:#fff;color:var(--t3);border:1px solid var(--line)}
+
+  .pc-meta{display:flex;gap:18px;flex-wrap:wrap;padding:7px 14px 3px;font-size:11.5px;color:var(--t2)}
+  .pc-ops{padding:2px 14px 8px;font-size:11.5px;color:var(--t2);line-height:1.7}
+
+  /* 7 节点可视化 Pipeline Stepper */
+  .pipeline{
+    display:grid;grid-template-columns:repeat(7,1fr);
+    padding:12px 14px 10px;border-top:1px dashed var(--line-l);border-bottom:1px dashed var(--line-l);
+    background:#fff;
+  }
+  .nd{position:relative;text-align:center;padding:0 5px}
+  .nd-line{
+    position:absolute;top:14px;left:-50%;width:100%;height:3px;background:#DFE3E8;z-index:0;
+  }
+  .nd:first-child .nd-line{display:none}
+  .nd.st-done .nd-line{background:var(--red)}
+  .nd.st-in_progress .nd-line{background:linear-gradient(90deg,var(--red) 60%,#DFE3E8 100%)}
+
+  .nd-dot{
+    position:relative;z-index:1;width:28px;height:28px;line-height:24px;border-radius:50%;
+    margin:0 auto 5px;font-size:12px;font-weight:700;
+    border:2px solid #CFD5DD;background:#fff;color:var(--t4);
+  }
+  .nd.st-done .nd-dot{background:var(--red);border-color:var(--red);color:#fff}
+  .nd.st-in_progress .nd-dot{
+    background:#fff;border:3px solid var(--red);color:var(--red);
+    box-shadow:0 0 0 4px rgba(192,0,0,.14);
+  }
+  .nd.st-blocked .nd-dot{background:var(--red-d);border-color:var(--red-d);color:#fff}
+
+  .nd-code{font-size:10px;font-weight:700;color:var(--t3)}
+  .nd.st-done .nd-code,.nd.st-in_progress .nd-code{color:var(--red)}
+  .nd-name{font-size:11.5px;font-weight:700;color:var(--t2);margin-top:1px}
+  .nd.st-pending .nd-name{color:var(--t4);font-weight:400}
+  .nd-date{display:block;font-size:10px;color:var(--t4);margin-top:1px}
+  .nd-tip{
+    margin-top:5px;padding:4px 6px;font-size:10.5px;line-height:1.4;
+    color:var(--t2);background:var(--fill);border-radius:3px;text-align:left;
+    min-height:38px;
+  }
+  .nd.st-done .nd-tip{background:var(--red-soft);color:var(--t1)}
+  .nd.st-in_progress .nd-tip{background:#FFF3F3;border:1px solid var(--red-mid);color:var(--t1)}
+  .nd.st-pending .nd-tip{background:#FAFAFB;color:var(--t4)}
+
+  .pc-foot{padding:8px 14px 10px;background:#FAFBFD;font-size:11.5px;color:var(--t2)}
+  .pf-item{margin-bottom:3px;line-height:1.55}
+  .pf-item:last-child{margin-bottom:0}
+
+  /* 汇总矩阵表 */
+  .tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .tbl th{background:var(--red);color:#fff;font-size:11.5px;font-weight:700;
+    padding:7px 7px;text-align:left;border:1px solid var(--red)}
+  .tbl th.sub{background:var(--red-d)}
+  .tbl th.c,.tbl td.c{text-align:center}
+  .tbl td{border:1px solid var(--line);padding:7px 8px;font-size:11.5px;color:var(--t2);vertical-align:middle}
+  .tbl td.lbl{background:var(--red-soft);font-weight:700;color:var(--t1)}
+  .tbl td .sm{display:block;font-weight:400;font-size:10.5px;color:var(--t3);margin-top:2px}
+  .stc-done{color:var(--red);font-size:15px;font-weight:700;background:#FFF7F7}
+  .stc-in_progress{color:var(--red);font-size:15px;font-weight:700;background:#FDECEC}
+  .stc-pending{color:#C8CDD6;font-size:14px}
+  .stc-blocked{color:var(--red-d);font-size:14px;font-weight:700;background:#F9E0E0}
+
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--t3);margin-top:10px}
+  .sumbar{margin-top:18px;background:var(--red);color:#fff;padding:11px 16px;display:flex;gap:16px;align-items:center}
+  .sumbar .sk{font-size:12.5px;font-weight:700;padding-right:16px;border-right:1px solid rgba(255,255,255,.45);flex-shrink:0}
+  .sumbar .sv{font-size:11.5px;line-height:1.6}
+  .sumbar .sv code{background:rgba(255,255,255,.18);color:#fff}
+
+  @media (max-width:980px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .pipeline{grid-template-columns:1fr;gap:8px}
+    .nd-line{display:none}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;padding:12px 16px;max-width:none}
+    .bar{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <div>
+      <h1>Ascend 950 三方算子仓 → 推理框架适配介入 Pipeline 进度看板</h1>
+      <div class="sub">覆盖 flash-linear-attention-npu · flash-attention-npu · flashinfer-ascend → SGLang / vLLM-Ascend 全链路交付跟踪</div>
+    </div>
+    <div class="hd-right">
+      最后更新：<b>2026-12-27 19:40</b><br/>
+      数据源：<code>progress/pipeline_status.json</code>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="wk">总体目标</div>
+    <div class="wv">
+      基于真实 Ascend 950 (arch35) 单算子与整网 E2E 实测证据，按 SGLang / vLLM-Ascend 社区四道合入门禁（G1–G4），有序完成 3 大三方算子仓 63 项 950 有效推理算子的评估、替换、验证与上游 PR 合入。<br/>
+      <b>全仓基线：</b>Ascend 950 (arch35) · 全仓 152 项 NPU 算子（910: 94 · 950: 130 · 960DT: 18）→ 950 有效推理池 63 项
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kv">5</div><div class="kl">纳管适配任务组</div></div>
+    <div class="kpi"><div class="kv">8/35 (22.9%)</div><div class="kl">Pipeline 节点总完成度</div></div>
+    <div class="kpi"><div class="kv">1</div><div class="kl">当前推进中任务</div></div>
+    <div class="kpi"><div class="kv">1</div><div class="kl">已提交社区 PR</div></div>
+    <div class="kpi muted"><div class="kv">0</div><div class="kl">已正式合入主干 (S7)</div></div>
+  </div>
+
+  <div class="sec-hd">
+    <h2>一、逐任务可视化 Pipeline 跟踪（S1 Gap 审计 → S7 PR 合入主干）</h2>
+    <span class="hint">每次 Agent 或成员完成一个节点后，执行 <code>python3 harness/update_progress.py</code> 自动刷新本看板</span>
+  </div>
+
+  <div class="bar">
+    <div class="pills">
+      <button class="pill active" data-filter="ALL">全部任务 (5)</button>
+      <button class="pill" data-filter="active">推进中 (1)</button>
+      <button class="pill" data-filter="pr">已提 PR (1)</button>
+      <button class="pill" data-filter="planned">待启动</button>
+      <button class="pill" data-filter="merged">已合入 (0)</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="筛选任务 / 算子 / 模型 / 负责人…" />
+  </div>
+
+  <div id="cards">
+      <div class="pipe-card state-active" data-state="active" data-batch="Batch 1" data-fw="SGLang">
+        <div class="pc-head">
+          <div class="pc-left">
+            <span class="batch-pill">Batch 1</span>
+            <span class="prio-pill">P0 · 标杆</span>
+            <span class="pc-title">SGLang × fla_npu：KDA Decode + Fused C=32 Prefill</span>
+            <span class="tag t-active">推进中</span>
+          </div>
+          <div class="pc-right">
+            <a class="pr-link" href="https://github.com/sgl-project/sglang/pull/61830" target="_blank" rel="noopener">sgl-project/sglang#61830 · Ready (Opt-in) ↗</a>
+            <span class="pct-box"><b>4/7</b> 节点 (57%)</span>
+          </div>
+        </div>
+        <div class="pc-meta">
+          <span><b>框架：</b>SGLang</span>
+          <span><b>算子仓：</b>flash-linear-attention-npu</span>
+          <span><b>目标模型：</b>GLM-5.3-Flash · Kimi-K3.1-Pro · Kimi-Linear-48B</span>
+          <span><b>负责人：</b>justbin-coder</span>
+          <span><b>更新：</b>2026-12-27 19:40</span>
+        </div>
+        <div class="pc-ops"><b>涉及算子：</b><code>fla_npu.ops.ascendc.recurrent_kda</code> <code>fla_npu.ops.ascendc.chunk_kda_fwd (C=32 Fused)</code> </div>
+
+        <div class="pipeline"><div class="nd st-done" title="S1 Gap 审计对标: 确认 SGLang 950 Decode 走 Triton、Prefill 走 5-kernel 拆分，fla_npu A5 wheel 已就绪">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S1</div>  <div class="nd-name">Gap 审计</div>  <span class="nd-date">2026-12-26</span>  <div class="nd-tip">确认 SGLang 950 Decode 走 Triton、Prefill 走 5-kernel 拆分，fla_npu A5 wheel 已就绪</div></div><div class="nd st-done" title="S2 单算子精度性能: 950 真机 L2-Flush P50 + ACLGraph：Decode 1.48x–12.82x，Prefill C=32 3.00x–7.16x（淘汰负优化 C=64），FP32 Golden 全过">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S2</div>  <div class="nd-name">单算子评测</div>  <span class="nd-date">2026-12-26</span>  <div class="nd-tip">950 真机 L2-Flush P50 + ACLGraph：Decode 1.48x–12.82x，Prefill C=32 3.00x–7.16x（淘汰负优化 C=64），FP32 Golden 全过</div></div><div class="nd st-done" title="S3 社区规范接入: 新增 kda_fla_npu.py + test_kda_fla_npu.py，软导入 + is_npu_arch35() + Host cu_seqlens 零 D2H；UT 19/19 + 5/5 PASS，Lint PASS">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S3</div>  <div class="nd-name">规范接入</div>  <span class="nd-date">2026-12-27</span>  <div class="nd-tip">新增 kda_fla_npu.py + test_kda_fla_npu.py，软导入 + is_npu_arch35() + Host cu_seqlens 零 D2H；UT 19/19 + 5/5 PASS，Lint PASS</div></div><div class="nd st-done" title="S4 提单 PR: PR #61830 已切换为路径 A（Opt-in 零默认回归风险，Commit a95235fe）并正式转 Ready for Review，已发 4 点社区评审征询">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S4</div>  <div class="nd-name">提交 PR</div>  <span class="nd-date">2026-12-27</span>  <div class="nd-tip">PR #61830 已切换为路径 A（Opt-in 零默认回归风险，Commit a95235fe）并正式转 Ready for Review，已发 4 点社区评审征询</div></div><div class="nd st-in_progress" title="S5 模型整网验证: 已制定双轨任务书（Track B 双核全栈 + Track A Kimi-Linear 真实权重 GSM8K/KL/吞吐），正由 ccv (deepseek-v4-1-flash-261214) 在 950 /home1/justbin/ 执行">  <div class="nd-line"></div>  <div class="nd-dot">●</div>  <div class="nd-code">S5</div>  <div class="nd-name">整网 E2E</div>  <span class="nd-date">2026-12-27</span>  <div class="nd-tip">已制定双轨任务书（Track B 双核全栈 + Track A Kimi-Linear 真实权重 GSM8K/KL/吞吐），正由 ccv (deepseek-v4-1-flash-261214) 在 950 /home1/justbin/ 执行</div></div><div class="nd st-pending" title="S6 评审与默认切换: 等待 SGLang NPU Maintainer 评审 Step 1 PR #61830；整网验证闭环后同步提 Step 2 默认切换 PR">  <div class="nd-line"></div>  <div class="nd-dot">6</div>  <div class="nd-code">S6</div>  <div class="nd-name">社区评审</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">等待 SGLang NPU Maintainer 评审 Step 1 PR #61830；整网验证闭环后同步提 Step 2 默认切换 PR</div></div><div class="nd st-pending" title="S7 PR 合入主干: 待 Step 1 Opt-in PR #61830 与 Step 2 Default PR 正式合入 sgl-project/sglang main">  <div class="nd-line"></div>  <div class="nd-dot">7</div>  <div class="nd-code">S7</div>  <div class="nd-name">PR 合入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">待 Step 1 Opt-in PR #61830 与 Step 2 Default PR 正式合入 sgl-project/sglang main</div></div></div>
+
+        <div class="pc-foot">
+          <div class="pf-item"><b>阶段证据 / 收益：</b>Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · 回归 UT 19/19 + 新单测 5/5 PASS</div>
+          <div class="pf-item"><b>当前节点（S5 模型整网验证）：</b>已制定双轨任务书（Track B 双核全栈 + Track A Kimi-Linear 真实权重 GSM8K/KL/吞吐），正由 ccv (deepseek-v4-1-flash-261214) 在 950 /home1/justbin/ 执行</div>
+          <div class="pf-item"><b>下一步动作：</b>审视 ccv (deepseek-v4-1-flash-261214) 在 950 节点跑出的 Track B + Track A 整网 E2E 日志与报告，通过后跟进社区评审与 Step 2 默认切换</div>
+        </div>
+      </div>
+      <div class="pipe-card state-planned" data-state="planned" data-batch="Batch 2" data-fw="SGLang + vLLM-Ascend">
+        <div class="pc-head">
+          <div class="pc-left">
+            <span class="batch-pill">Batch 2</span>
+            <span class="prio-pill">P0 · 下一优先</span>
+            <span class="pc-title">SGLang &amp; vLLM × flashinfer-ascend：DSV4.1 稀疏 MLA 4 核 + MegaGate</span>
+            <span class="tag t-plan">待启动</span>
+          </div>
+          <div class="pc-right">
+            <span class="pr-none">尚未提 PR</span>
+            <span class="pct-box"><b>1/7</b> 节点 (14%)</span>
+          </div>
+        </div>
+        <div class="pc-meta">
+          <span><b>框架：</b>SGLang + vLLM-Ascend</span>
+          <span><b>算子仓：</b>flashinfer-ascend</span>
+          <span><b>目标模型：</b>DeepSeek-V4.1-Flash</span>
+          <span><b>负责人：</b>待认领 / 下一棒</span>
+          <span><b>更新：</b>2026-12-27 19:40</span>
+        </div>
+        <div class="pc-ops"><b>涉及算子：</b><code>deepseek_v4_1.mixed_quant_sparse_flash_mla</code> <code>deepseek_v4_1.mla_prolog_950</code> <code>deepseek_v4_1.mla_epilogue_950</code> <code>deepseek_v4_1.mega_gate</code> </div>
+
+        <div class="pipeline"><div class="nd st-done" title="S1 Gap 审计对标: 确认两框架 5 Top 模型对 flashinfer-ascend 调用为 0；DSV4.1 11 核全部原生支持 A5 且权重已在机">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S1</div>  <div class="nd-name">Gap 审计</div>  <span class="nd-date">2026-12-26</span>  <div class="nd-tip">确认两框架 5 Top 模型对 flashinfer-ascend 调用为 0；DSV4.1 11 核全部原生支持 A5 且权重已在机</div></div><div class="nd st-pending" title="S2 单算子精度性能: 待跑 L2-Flush P50 + ACLGraph vs CANN/Triton 现有实现">  <div class="nd-line"></div>  <div class="nd-dot">2</div>  <div class="nd-code">S2</div>  <div class="nd-name">单算子评测</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">待跑 L2-Flush P50 + ACLGraph vs CANN/Triton 现有实现</div></div><div class="nd st-pending" title="S3 社区规范接入: 按单算子胜出清单接入两框架并补单测">  <div class="nd-line"></div>  <div class="nd-dot">3</div>  <div class="nd-code">S3</div>  <div class="nd-name">规范接入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">按单算子胜出清单接入两框架并补单测</div></div><div class="nd st-pending" title="S4 提单 PR: 按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据">  <div class="nd-line"></div>  <div class="nd-dot">4</div>  <div class="nd-code">S4</div>  <div class="nd-name">提交 PR</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据</div></div><div class="nd st-pending" title="S5 模型整网验证: 依托机上已有 DeepSeek-V4.1-Flash 权重直跑 GSM8K + KL + 吞吐闭环">  <div class="nd-line"></div>  <div class="nd-dot">5</div>  <div class="nd-code">S5</div>  <div class="nd-name">整网 E2E</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">依托机上已有 DeepSeek-V4.1-Flash 权重直跑 GSM8K + KL + 吞吐闭环</div></div><div class="nd st-pending" title="S6 评审与默认切换: 响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI">  <div class="nd-line"></div>  <div class="nd-dot">6</div>  <div class="nd-code">S6</div>  <div class="nd-name">社区评审</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI</div></div><div class="nd st-pending" title="S7 PR 合入主干: 上游主干正式 Merge，形成稳定框架收益与团队可复用资产">  <div class="nd-line"></div>  <div class="nd-dot">7</div>  <div class="nd-code">S7</div>  <div class="nd-name">PR 合入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">上游主干正式 Merge，形成稳定框架收益与团队可复用资产</div></div></div>
+
+        <div class="pc-foot">
+          <div class="pf-item"><b>阶段证据 / 收益：</b>950 本机已有 DSV4.1-Flash 权重，4 核均为 catlass_dsl 且 capture_safe</div>
+          <div class="pf-item"><b>当前节点（待进入 S2 单算子精度性能）：</b>待跑 L2-Flush P50 + ACLGraph vs CANN/Triton 现有实现</div>
+          <div class="pf-item"><b>下一步动作：</b>在 950 容器验证 flashinfer-ascend + ascend-catlass 环境，启动单算子 PK 官方 CANN/_C 基线</div>
+        </div>
+      </div>
+      <div class="pipe-card state-planned" data-state="planned" data-batch="Batch 2" data-fw="SGLang">
+        <div class="pc-head">
+          <div class="pc-left">
+            <span class="batch-pill">Batch 2</span>
+            <span class="prio-pill">P1 · 快速可跑</span>
+            <span class="pc-title">SGLang × fla_npu：GDN Decode &amp; Chunk Prefill 2 核</span>
+            <span class="tag t-plan">待启动</span>
+          </div>
+          <div class="pc-right">
+            <span class="pr-none">尚未提 PR</span>
+            <span class="pct-box"><b>1/7</b> 节点 (14%)</span>
+          </div>
+        </div>
+        <div class="pc-meta">
+          <span><b>框架：</b>SGLang</span>
+          <span><b>算子仓：</b>flash-linear-attention-npu</span>
+          <span><b>目标模型：</b>Qwen3-Next / GDN 系列</span>
+          <span><b>负责人：</b>待认领</span>
+          <span><b>更新：</b>2026-12-27 19:40</span>
+        </div>
+        <div class="pc-ops"><b>涉及算子：</b><code>fla_npu.ops.ascendc.recurrent_gated_delta_rule</code> <code>fla_npu.ops.ascendc.chunk_gated_delta_rule_fwd</code> </div>
+
+        <div class="pipeline"><div class="nd st-done" title="S1 Gap 审计对标: 确认 vLLM-Ascend 已适配 ops/gdn.py，SGLang 未接入">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S1</div>  <div class="nd-name">Gap 审计</div>  <span class="nd-date">2026-12-26</span>  <div class="nd-tip">确认 vLLM-Ascend 已适配 ops/gdn.py，SGLang 未接入</div></div><div class="nd st-pending" title="S2 单算子精度性能: 容器已有 fla_npu 26.11.0，随时可跑单算子 PK">  <div class="nd-line"></div>  <div class="nd-dot">2</div>  <div class="nd-code">S2</div>  <div class="nd-name">单算子评测</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">容器已有 fla_npu 26.11.0，随时可跑单算子 PK</div></div><div class="nd st-pending" title="S3 社区规范接入: 软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册">  <div class="nd-line"></div>  <div class="nd-dot">3</div>  <div class="nd-code">S3</div>  <div class="nd-name">规范接入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册</div></div><div class="nd st-pending" title="S4 提单 PR: 按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据">  <div class="nd-line"></div>  <div class="nd-dot">4</div>  <div class="nd-code">S4</div>  <div class="nd-name">提交 PR</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据</div></div><div class="nd st-pending" title="S5 模型整网验证: 950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM">  <div class="nd-line"></div>  <div class="nd-dot">5</div>  <div class="nd-code">S5</div>  <div class="nd-name">整网 E2E</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM</div></div><div class="nd st-pending" title="S6 评审与默认切换: 响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI">  <div class="nd-line"></div>  <div class="nd-dot">6</div>  <div class="nd-code">S6</div>  <div class="nd-name">社区评审</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI</div></div><div class="nd st-pending" title="S7 PR 合入主干: 上游主干正式 Merge，形成稳定框架收益与团队可复用资产">  <div class="nd-line"></div>  <div class="nd-dot">7</div>  <div class="nd-code">S7</div>  <div class="nd-name">PR 合入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">上游主干正式 Merge，形成稳定框架收益与团队可复用资产</div></div></div>
+
+        <div class="pc-foot">
+          <div class="pf-item"><b>阶段证据 / 收益：</b>A5 wheel 现成已装入容器；vLLM-Ascend 主干已适配，SGLang 现走 torch.ops.npu</div>
+          <div class="pf-item"><b>当前节点（待进入 S2 单算子精度性能）：</b>容器已有 fla_npu 26.11.0，随时可跑单算子 PK</div>
+          <div class="pf-item"><b>下一步动作：</b>在 950 直接同场 PK fla_npu GDN vs torch.ops.npu.recurrent_gated_delta_rule，若 ≥1.10x 则按标杆接 SGLang</div>
+        </div>
+      </div>
+      <div class="pipe-card state-planned" data-state="planned" data-batch="Batch 3" data-fw="SGLang + vLLM-Ascend">
+        <div class="pc-head">
+          <div class="pc-left">
+            <span class="batch-pill">Batch 3</span>
+            <span class="prio-pill">P0 · GLM-5 补全</span>
+            <span class="pc-title">两框架 × flashinfer + fla_npu：GLM-5 全注意力稀疏 MLA + Conv1d/MTP</span>
+            <span class="tag t-plan">待启动</span>
+          </div>
+          <div class="pc-right">
+            <span class="pr-none">尚未提 PR</span>
+            <span class="pct-box"><b>1/7</b> 节点 (14%)</span>
+          </div>
+        </div>
+        <div class="pc-meta">
+          <span><b>框架：</b>SGLang + vLLM-Ascend</span>
+          <span><b>算子仓：</b>flashinfer-ascend + fla_npu</span>
+          <span><b>目标模型：</b>GLM-5.3-Flash</span>
+          <span><b>负责人：</b>待认领</span>
+          <span><b>更新：</b>2026-12-27 19:40</span>
+        </div>
+        <div class="pc-ops"><b>涉及算子：</b><code>glm_v5.quant_sparse_flash_attention</code> <code>glm_v5.mixed_quant_sparse_flash_mla</code> <code>glm_v5.lightning_indexer</code> <code>fla_npu.kda_recoverssm_commit_compact_fused</code> </div>
+
+        <div class="pipeline"><div class="nd st-done" title="S1 Gap 审计对标: 已识别 GLM-5 6 个 flashinfer A5 核与 1 个 MTP 回滚核">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S1</div>  <div class="nd-name">Gap 审计</div>  <span class="nd-date">2026-12-26</span>  <div class="nd-tip">已识别 GLM-5 6 个 flashinfer A5 核与 1 个 MTP 回滚核</div></div><div class="nd st-pending" title="S2 单算子精度性能: 950 真机 256MB L2-Flush 21次 P50 + ACLGraph 捕获回放 + FP32 Golden 双 Oracle">  <div class="nd-line"></div>  <div class="nd-dot">2</div>  <div class="nd-code">S2</div>  <div class="nd-name">单算子评测</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">950 真机 256MB L2-Flush 21次 P50 + ACLGraph 捕获回放 + FP32 Golden 双 Oracle</div></div><div class="nd st-pending" title="S3 社区规范接入: 软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册">  <div class="nd-line"></div>  <div class="nd-dot">3</div>  <div class="nd-code">S3</div>  <div class="nd-name">规范接入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册</div></div><div class="nd st-pending" title="S4 提单 PR: 按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据">  <div class="nd-line"></div>  <div class="nd-dot">4</div>  <div class="nd-code">S4</div>  <div class="nd-name">提交 PR</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据</div></div><div class="nd st-pending" title="S5 模型整网验证: 950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM">  <div class="nd-line"></div>  <div class="nd-dot">5</div>  <div class="nd-code">S5</div>  <div class="nd-name">整网 E2E</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM</div></div><div class="nd st-pending" title="S6 评审与默认切换: 响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI">  <div class="nd-line"></div>  <div class="nd-dot">6</div>  <div class="nd-code">S6</div>  <div class="nd-name">社区评审</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI</div></div><div class="nd st-pending" title="S7 PR 合入主干: 上游主干正式 Merge，形成稳定框架收益与团队可复用资产">  <div class="nd-line"></div>  <div class="nd-dot">7</div>  <div class="nd-code">S7</div>  <div class="nd-name">PR 合入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">上游主干正式 Merge，形成稳定框架收益与团队可复用资产</div></div></div>
+
+        <div class="pc-foot">
+          <div class="pf-item"><b>阶段证据 / 收益：</b>与 Batch 1 KDA 拼齐 GLM-5.3 全层（KDA + 11层稀疏全注意力 + MTP 回滚）</div>
+          <div class="pf-item"><b>当前节点（待进入 S2 单算子精度性能）：</b>同步在含 sgl_kernel_npu.so 环境同场 PK causal_conv1d，并跟进 fla_npu 新版 A5 wheel</div>
+          <div class="pf-item"><b>下一步动作：</b>同步在含 sgl_kernel_npu.so 环境同场 PK causal_conv1d，并跟进 fla_npu 新版 A5 wheel</div>
+        </div>
+      </div>
+      <div class="pipe-card state-planned" data-state="planned" data-batch="Batch 4" data-fw="SGLang + vLLM-Ascend">
+        <div class="pc-head">
+          <div class="pc-left">
+            <span class="batch-pill">Batch 4</span>
+            <span class="prio-pill">P1 · 拓展收官</span>
+            <span class="pc-title">两框架 × FA3/FA4 + flashinfer：MiniMax-M3 FP8 / ViT / Kimi MoE / Step-5</span>
+            <span class="tag t-plan">待启动</span>
+          </div>
+          <div class="pc-right">
+            <span class="pr-none">尚未提 PR</span>
+            <span class="pct-box"><b>1/7</b> 节点 (14%)</span>
+          </div>
+        </div>
+        <div class="pc-meta">
+          <span><b>框架：</b>SGLang + vLLM-Ascend</span>
+          <span><b>算子仓：</b>flash-attention-npu + flashinfer-ascend</span>
+          <span><b>目标模型：</b>MiniMax-M3 · Kimi-K3.1-Pro · Step-5 · 4模型 ViT</span>
+          <span><b>负责人：</b>待认领</span>
+          <span><b>更新：</b>2026-12-27 19:40</span>
+        </div>
+        <div class="pc-ops"><b>涉及算子：</b><code>flash_attn_npu_{3,4}.flash_attn_*</code> <code>kimi_v3_1.grouped_matmul_situ_quant</code> <code>step_v5.{swa,gbsa}_prolog</code> <code>norm.gemma_fused_add_rmsnorm</code> </div>
+
+        <div class="pipeline"><div class="nd st-done" title="S1 Gap 审计对标: 已核清 FA 950 9个版本化接口（去重5 API）及 Kimi/Step-5/MiniMax Gap">  <div class="nd-line"></div>  <div class="nd-dot">✓</div>  <div class="nd-code">S1</div>  <div class="nd-name">Gap 审计</div>  <span class="nd-date">2026-12-26</span>  <div class="nd-tip">已核清 FA 950 9个版本化接口（去重5 API）及 Kimi/Step-5/MiniMax Gap</div></div><div class="nd st-pending" title="S2 单算子精度性能: 950 真机 256MB L2-Flush 21次 P50 + ACLGraph 捕获回放 + FP32 Golden 双 Oracle">  <div class="nd-line"></div>  <div class="nd-dot">2</div>  <div class="nd-code">S2</div>  <div class="nd-name">单算子评测</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">950 真机 256MB L2-Flush 21次 P50 + ACLGraph 捕获回放 + FP32 Golden 双 Oracle</div></div><div class="nd st-pending" title="S3 社区规范接入: 软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册">  <div class="nd-line"></div>  <div class="nd-dot">3</div>  <div class="nd-code">S3</div>  <div class="nd-name">规范接入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册</div></div><div class="nd st-pending" title="S4 提单 PR: 按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据">  <div class="nd-line"></div>  <div class="nd-dot">4</div>  <div class="nd-code">S4</div>  <div class="nd-name">提交 PR</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据</div></div><div class="nd st-pending" title="S5 模型整网验证: 950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM">  <div class="nd-line"></div>  <div class="nd-dot">5</div>  <div class="nd-code">S5</div>  <div class="nd-name">整网 E2E</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM</div></div><div class="nd st-pending" title="S6 评审与默认切换: 响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI">  <div class="nd-line"></div>  <div class="nd-dot">6</div>  <div class="nd-code">S6</div>  <div class="nd-name">社区评审</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI</div></div><div class="nd st-pending" title="S7 PR 合入主干: 上游主干正式 Merge，形成稳定框架收益与团队可复用资产">  <div class="nd-line"></div>  <div class="nd-dot">7</div>  <div class="nd-code">S7</div>  <div class="nd-name">PR 合入</div>  <span class="nd-date">&nbsp;</span>  <div class="nd-tip">上游主干正式 Merge，形成稳定框架收益与团队可复用资产</div></div></div>
+
+        <div class="pc-foot">
+          <div class="pf-item"><b>阶段证据 / 收益：</b>FA3/FA4 在 950 专属 FP8 GQA 与 ViT 塔 PK 官方 FIA；Kimi MXFP8×MXFP4 MoE</div>
+          <div class="pf-item"><b>当前节点（待进入 S2 单算子精度性能）：</b>在 CANN 9.2/9.3 镜像核验 flash-attn-npu A5 wheel 与 FIA 单算子对比</div>
+          <div class="pf-item"><b>下一步动作：</b>在 CANN 9.2/9.3 镜像核验 flash-attn-npu A5 wheel 与 FIA 单算子对比</div>
+        </div>
+      </div></div>
+
+  <div class="sec-hd dark">
+    <h2>二、全局任务节点进度矩阵（一页打印/周报视图）</h2>
+    <span class="hint">● 已完成 &nbsp; ◎ 执行中 &nbsp; ○ 待执行 &nbsp; ✕ 受阻</span>
+  </div>
+  <table class="tbl">
+    <colgroup>
+      <col style="width:120px"><col style="width:280px">
+      <col style="width:62px"><col style="width:62px"><col style="width:62px"><col style="width:62px"><col style="width:62px"><col style="width:62px"><col style="width:62px">
+      <col style="width:160px"><col style="width:auto">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>批次 / 框架</th>
+        <th>子任务名称</th>
+        <th class="c sub" title="核验三方仓 950 API 与框架当前调用基线 Gap，明确排除 CANN 透传/反向/日落项">S1<br><span style="font-weight:400;font-size:10px">Gap 审计</span></th><th class="c sub" title="950 真机 256MB L2-Flush 21次 P50 + ACLGraph 捕获回放 + FP32 Golden 双 Oracle">S2<br><span style="font-weight:400;font-size:10px">单算子评测</span></th><th class="c sub" title="软导入自动回退 + arch35 门控 + 回归单测 + 反模式 Lint 与 CI 注册">S3<br><span style="font-weight:400;font-size:10px">规范接入</span></th><th class="c sub" title="按两步合入法提 Step 1 Opt-in Ready PR（或 Draft PR），附 950 实测数据">S4<br><span style="font-weight:400;font-size:10px">提交 PR</span></th><th class="c sub" title="950 整网 A/B：三态 KL 一致性 + evalscope 精度 (GSM8K) + 吞吐/TTFT/TPOT/HBM">S5<br><span style="font-weight:400;font-size:10px">整网 E2E</span></th><th class="c sub" title="响应 Maintainer Review 意见；凭整网报告推 Step 2 默认路径切换并过 CI">S6<br><span style="font-weight:400;font-size:10px">社区评审</span></th><th class="c sub" title="上游主干正式 Merge，形成稳定框架收益与团队可复用资产">S7<br><span style="font-weight:400;font-size:10px">PR 合入</span></th>
+        <th class="c">社区 PR</th>
+        <th>下一步动作</th>
+      </tr>
+    </thead>
+    <tbody id="mat-body"><tr class="row" data-state="active" data-batch="Batch 1" data-fw="SGLang"><td class="lbl">Batch 1<span class="sm">SGLang</span></td><td><b>SGLang × fla_npu：KDA Decode + Fused C=32 Prefill</b><span class="sm">justbin-coder · 2026-12-27 19:40</span></td><td class="c stc-done" title="S1 Gap 审计对标">●</td><td class="c stc-done" title="S2 单算子精度性能">●</td><td class="c stc-done" title="S3 社区规范接入">●</td><td class="c stc-done" title="S4 提单 PR">●</td><td class="c stc-in_progress" title="S5 模型整网验证">◎</td><td class="c stc-pending" title="S6 评审与默认切换">○</td><td class="c stc-pending" title="S7 PR 合入主干">○</td><td class="c"><a class="pr-link" href="https://github.com/sgl-project/sglang/pull/61830" target="_blank" rel="noopener">sgl-project/sglang#61830 · Ready (Opt-in) ↗</a></td><td>审视 ccv (deepseek-v4-1-flash-261214) 在 950 节点跑出的 Track B + Track A 整网 E2E 日志与报告，通过后跟进社区评审与 Step 2 默认切换</td></tr><tr class="row" data-state="planned" data-batch="Batch 2" data-fw="SGLang + vLLM-Ascend"><td class="lbl">Batch 2<span class="sm">SGLang + vLLM-Ascend</span></td><td><b>SGLang &amp; vLLM × flashinfer-ascend：DSV4.1 稀疏 MLA 4 核 + MegaGate</b><span class="sm">待认领 / 下一棒 · 2026-12-27 19:40</span></td><td class="c stc-done" title="S1 Gap 审计对标">●</td><td class="c stc-pending" title="S2 单算子精度性能">○</td><td class="c stc-pending" title="S3 社区规范接入">○</td><td class="c stc-pending" title="S4 提单 PR">○</td><td class="c stc-pending" title="S5 模型整网验证">○</td><td class="c stc-pending" title="S6 评审与默认切换">○</td><td class="c stc-pending" title="S7 PR 合入主干">○</td><td class="c"><span class="pr-none">尚未提 PR</span></td><td>在 950 容器验证 flashinfer-ascend + ascend-catlass 环境，启动单算子 PK 官方 CANN/_C 基线</td></tr><tr class="row" data-state="planned" data-batch="Batch 2" data-fw="SGLang"><td class="lbl">Batch 2<span class="sm">SGLang</span></td><td><b>SGLang × fla_npu：GDN Decode &amp; Chunk Prefill 2 核</b><span class="sm">待认领 · 2026-12-27 19:40</span></td><td class="c stc-done" title="S1 Gap 审计对标">●</td><td class="c stc-pending" title="S2 单算子精度性能">○</td><td class="c stc-pending" title="S3 社区规范接入">○</td><td class="c stc-pending" title="S4 提单 PR">○</td><td class="c stc-pending" title="S5 模型整网验证">○</td><td class="c stc-pending" title="S6 评审与默认切换">○</td><td class="c stc-pending" title="S7 PR 合入主干">○</td><td class="c"><span class="pr-none">尚未提 PR</span></td><td>在 950 直接同场 PK fla_npu GDN vs torch.ops.npu.recurrent_gated_delta_rule，若 ≥1.10x 则按标杆接 SGLang</td></tr><tr class="row" data-state="planned" data-batch="Batch 3" data-fw="SGLang + vLLM-Ascend"><td class="lbl">Batch 3<span class="sm">SGLang + vLLM-Ascend</span></td><td><b>两框架 × flashinfer + fla_npu：GLM-5 全注意力稀疏 MLA + Conv1d/MTP</b><span class="sm">待认领 · 2026-12-27 19:40</span></td><td class="c stc-done" title="S1 Gap 审计对标">●</td><td class="c stc-pending" title="S2 单算子精度性能">○</td><td class="c stc-pending" title="S3 社区规范接入">○</td><td class="c stc-pending" title="S4 提单 PR">○</td><td class="c stc-pending" title="S5 模型整网验证">○</td><td class="c stc-pending" title="S6 评审与默认切换">○</td><td class="c stc-pending" title="S7 PR 合入主干">○</td><td class="c"><span class="pr-none">尚未提 PR</span></td><td>同步在含 sgl_kernel_npu.so 环境同场 PK causal_conv1d，并跟进 fla_npu 新版 A5 wheel</td></tr><tr class="row" data-state="planned" data-batch="Batch 4" data-fw="SGLang + vLLM-Ascend"><td class="lbl">Batch 4<span class="sm">SGLang + vLLM-Ascend</span></td><td><b>两框架 × FA3/FA4 + flashinfer：MiniMax-M3 FP8 / ViT / Kimi MoE / Step-5</b><span class="sm">待认领 · 2026-12-27 19:40</span></td><td class="c stc-done" title="S1 Gap 审计对标">●</td><td class="c stc-pending" title="S2 单算子精度性能">○</td><td class="c stc-pending" title="S3 社区规范接入">○</td><td class="c stc-pending" title="S4 提单 PR">○</td><td class="c stc-pending" title="S5 模型整网验证">○</td><td class="c stc-pending" title="S6 评审与默认切换">○</td><td class="c stc-pending" title="S7 PR 合入主干">○</td><td class="c"><span class="pr-none">尚未提 PR</span></td><td>在 CANN 9.2/9.3 镜像核验 flash-attn-npu A5 wheel 与 FIA 单算子对比</td></tr></tbody>
+  </table>
+
+  <div class="legend">
+    <span><b style="color:var(--red)">✓ / ●</b> 节点已完成（已验收实测证据）</span>
+    <span><b style="color:var(--red)">◎</b> 当前执行中节点</span>
+    <span><b style="color:var(--t4)">○</b> 待执行节点</span>
+    <span><b style="color:var(--red-d)">! / ✕</b> 受阻需介入</span>
+  </div>
+
+  <div class="sumbar">
+    <div class="sk">团队更新约定</div>
+    <div class="sv">
+      所有 Agent 与研发同学在完成任一 Pipeline 节点（S1–S7）后，必须执行
+      <code>python3 harness/update_progress.py --task &lt;id&gt; --stage &lt;S1..S7&gt; --status done --evidence "&lt;实测结论&gt;"</code>
+      刷新 <code>progress/pipeline_status.json</code> 与本 HTML 看板并随代码提交，保持仓内全局目标与子任务进展 100% 实时一致。
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var cur="ALL";
+  var cards=Array.prototype.slice.call(document.querySelectorAll(".pipe-card"));
+  var rows=Array.prototype.slice.call(document.querySelectorAll("#mat-body tr.row"));
+  function apply(){
+    var q=document.getElementById("q").value.trim().toLowerCase();
+    function match(el){
+      var st=el.dataset.state;
+      var okSt=(cur==="ALL"||(cur==="pr"?(st==="active"||st==="pr"||st==="merged")&&el.textContent.indexOf("#")!==-1:st===cur));
+      var okQ=(!q||el.textContent.toLowerCase().indexOf(q)!==-1);
+      return okSt&&okQ;
+    }
+    cards.forEach(function(c){ c.style.display=match(c)?"":"none"; });
+    rows.forEach(function(r){ r.style.display=match(r)?"":"none"; });
+  }
+  document.querySelectorAll(".pill").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".pill").forEach(function(x){x.classList.remove("active")});
+      b.classList.add("active"); cur=b.dataset.filter; apply();
+    });
+  });
+  document.getElementById("q").addEventListener("input",apply);
+  apply();
+})();
+</script>
+</body>
+</html>

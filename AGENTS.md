@@ -18,3 +18,5 @@ This repository standardizes adapting Ascend 950 (`arch35`) third-party operator
    - Framework checkouts live strictly under gitignored `workspaces/` using personal forks (`origin`) + upstream (`upstream`) + per-PR `git worktree` branches.
 4. **Hardware Isolation**:
    - Always check NPU card health (`npu-smi info`) before running jobs; never touch unhealthy/critical cards or other users' containers.
+5. **Mandatory Pipeline Progress Tracking**:
+   - Follow `.agents/rules/progress-tracking.md`: after completing or starting any pipeline node (`S1` Gap Audit → `S7` PR Merged), always run `python3 harness/update_progress.py --task <id> --stage <key> --status <status> --evidence "<measured facts>"` to update `progress/pipeline_status.json` and regenerate `reports/Ascend950_算子介入Pipeline进度看板.html`.
