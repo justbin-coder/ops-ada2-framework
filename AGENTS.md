@@ -7,7 +7,9 @@ This repository standardizes adapting Ascend 950 (`arch35`) third-party operator
 1. **Evidence-Driven Replacement Only**:
    - Never replace an operator without real Ascend 950 hardware measurements proving a net win (typically `>= 1.10x` P50 latency speedup on production shapes under L2-cache flush and/or ACLGraph replay), accuracy compliance, and ACLGraph capture safety.
    - Explicitly exclude CANN passthrough wrappers (e.g., `backend="cann"` in `flashinfer-ascend`), training backward ops, non-950 (`arch22`-only) ops, and deprecated sunset ops.
-2. **Community-Standard Integration**:
+2. **Community-Standard Integration & Four-Gate PR Admission**:
+   - Always follow `.agents/rules/framework-pr-admission.md` (and `docs/框架合入标准与整网E2E验证指南.md`) for SGLang & vLLM-Ascend's 4 PR admission gates: **G1** Architecture/CI hygiene, **G2** Single-op Golden accuracy + L2-flush/ACLGraph perf, **G3** Model E2E accuracy + Prefill/Decode KL consistency, and **G4** Model E2E TTFT/TPOT/throughput.
+   - Default-path replacement PRs MUST pass G1–G4 before marking Ready; if model weights are not yet mounted, open as **Draft** (or land Opt-in first) and explicitly track G3/G4 as pending.
    - Always read the target framework's own `.agents/skills/` (e.g. `sglang/.agents/skills/{kernel-organization,write-sglang-test,kl-consistency-test}` or `vllm-ascend/.agents/skills/pr-review`) before modifying framework code.
    - Third-party Ascend packages MUST be optional soft imports with automatic fallback and strict chip gating (`is_npu_arch35()` for Ascend 950-only kernels).
    - Respect explicit CLI overrides (e.g. `--linear-attn-*-backend triton`) and deterministic-inference flags.

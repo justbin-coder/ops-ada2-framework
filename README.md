@@ -56,4 +56,5 @@ cp specs/sglang_fla_npu_kda.yaml specs/<framework>_<repo>_<op>.yaml
 - **华为红简约版全局适配介入总览**：[`reports/Ascend950_三方算子全局适配介入总览.html`](reports/Ascend950_三方算子全局适配介入总览.html)
 - **逐 API 明细交互总览**：[`reports/Ascend950_算子全景与调用Gap排期总览.html`](reports/Ascend950_算子全景与调用Gap排期总览.html) ｜ [MD 版](reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.md) ｜ [CSV 版](reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.csv)
 - **团队工作流设计**：[`docs/团队级算子介入框架Agent工作流方案.md`](docs/团队级算子介入框架Agent工作流方案.md)
+- **目标框架 PR 合入标准与整网 E2E 指南**：[`docs/框架合入标准与整网E2E验证指南.md`](docs/框架合入标准与整网E2E验证指南.md)（自动生效规则：[`.agents/rules/framework-pr-admission.md`](.agents/rules/framework-pr-admission.md)）
 - **标杆 PR**：[`sgl-project/sglang#61830`](https://github.com/sgl-project/sglang/pull/61830)（任务单：[`specs/sglang_fla_npu_kda.yaml`](specs/sglang_fla_npu_kda.yaml)）
