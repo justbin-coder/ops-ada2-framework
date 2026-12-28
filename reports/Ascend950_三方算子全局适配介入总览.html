@@ -144,68 +144,80 @@
   <div class="why">
     <div class="wk">全局一页结论</div>
     <div class="wv">
-      三个昇腾三方算子仓在 950 上共暴露 <b>119 项逻辑 API</b>，剔除无性能增益的 40 个 CANN 透传壳、13 个训练反向、11 个日落旧接口、3 个小 Shape 核及 950 不支持项后，<b>真正具备推理替换价值的 950 生产算子共 57 个</b>（覆盖 5 Top 固定靶核心算子 <b>36 个</b>）。
-      现状：框架主干原已适配 <b>8 核</b>（主要集中在 <code>vllm-ascend</code>），<b>本次专项已突破 SGLang 0→2 核标杆接入（PR #61830，Decode 1.5x–12.8x / Prefill 3.0x–7.2x）</b>，剩余 <b>37+ 核具备明确接入条件</b>并已按 Batch 2 → Batch 4 排入推进计划。
+      三个昇腾三方算子仓共提供 <b>152 项 NPU 算子</b>（原生自研 <b>112</b> + CANN 透传 <b>40</b>）：按硬件拆解，支持 <b>Ascend 910B/C (A2/A3)</b> 共 <b>94 项</b>，支持 <b>Ascend 950 (A5)</b> 共 <b>130 项</b>，支持 <b>Ascend 960DT (A6)</b> 共 <b>18 项</b>（闭环口径：仅 910 <b>22 项</b> + 910/950 双支持 <b>72 项</b> + 仅 950 <b>58 项</b> = <b>152 项</b>）。
+      聚焦 950 推理替换，剔除 40 个 CANN 透传壳、13 个训练反向、11 个日落旧接口与 3 个小 Shape 验证核后，<b>950 有效推理替换池共 63 项</b>（57 项核心核 + 6 组 Triton）：框架主干原已适配 <b>8 项</b>，<b>本次专项已突破 SGLang 0→2 核标杆接入（PR #61830，Decode 1.48x–12.82x / Prefill 3.00x–7.16x）</b>，剩余按 Batch 2 → Batch 4 推进。
     </div>
   </div>
 
-  <!-- 表一：三仓总账 -->
+  <!-- 表一：三仓全硬件总账 -->
   <div class="sec-hd red">
-    <h2>一、三仓算子家底与适配进度总账</h2>
-    <span class="hint">先分清“有效推理替换池”与“应剔除项”，确保推进口径准确</span>
+    <h2>一、三仓算子全硬件支持家底与 950 适配总账</h2>
+    <span class="hint">逐仓直接统计源码（<code>fla_npu</code> 按 <code>op_list.md</code>+<code>AddConfig</code>；<code>FA</code> 按版本化公开 API；<code>flashinfer</code> 按 <code>overview.md</code>∪<code>operators/README.md</code>）</span>
   </div>
   <table class="tbl">
     <colgroup>
-      <col style="width:175px"><col style="width:105px"><col style="width:130px">
-      <col style="width:205px"><col style="width:185px"><col style="width:185px"><col style="width:auto">
+      <col style="width:170px"><col style="width:118px"><col style="width:130px">
+      <col style="width:142px"><col style="width:92px"><col style="width:136px"><col style="width:auto">
     </colgroup>
     <thead>
       <tr>
         <th>三方算子仓</th>
-        <th class="c">950 对外总数</th>
-        <th class="c">有效原生推理池</th>
-        <th>明确剔除（不盲目替换）</th>
-        <th class="sub">框架主干原已适配</th>
-        <th class="sub">本次专项新增接入</th>
-        <th class="sub">剩余具备条件可计划接入</th>
+        <th class="c">全仓 NPU 总数</th>
+        <th class="c">Ascend 910B/C<br>(A2 / A3)</th>
+        <th class="c">Ascend 950<br>(A5 / arch35)</th>
+        <th class="c">Ascend 960DT<br>(A6)</th>
+        <th class="c sub">950 有效推理池</th>
+        <th class="sub">950 框架适配进度（已有 / 本次新接 / 剩余可接）</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td class="lbl">flash-linear-attention-npu<span class="sm"><code>fla_npu</code> · A5 Wheel 现成</span></td>
-        <td class="c"><b>32 组</b><span class="sm">+11 日落</span></td>
-        <td class="c"><b>15 Ascend C</b><span class="sm">+6 Triton</span></td>
-        <td>11 反向 + 11 日落旧拆分（2027-01-15 移除）</td>
-        <td><span class="dot full"></span><span class="stat keep">vLLM 6 核</span><span class="sm">KDA 2 + Conv1d 2 + GDN 2</span></td>
-        <td><span class="dot plus"></span><span class="stat keep">SGLang +2 核</span><span class="sm"><b>PR #61830</b>（KDA Decode + C=32 Fused）</span></td>
-        <td><b>3 类可接</b>：两框架 MTP 回滚核、SGLang Conv1d/GDN、vLLM <code>l2norm_fwd</code></td>
+        <td class="c"><b>43 项</b><span class="sm">37 Ascend C + 6 Triton<br>(含 11 日落)</span></td>
+        <td class="c"><b>42 项</b><span class="sm">36 Ascend C + 6 Triton<br>仅 910：0 项</span></td>
+        <td class="c"><b>43 项</b><span class="sm">37 Ascend C + 6 Triton<br>双支持 42 · 仅 950：1</span></td>
+        <td class="c"><b>18 项</b><span class="sm">Ascend C<br>(已合入 A6)</span></td>
+        <td class="c"><b>21 项</b><span class="sm">15 前向 Ascend C<br>+ 6 组 Triton</span></td>
+        <td>
+          <span class="dot full"></span><span class="stat keep">主干已有</span> vLLM 6 核（KDA 2 / Conv1d 2 / GDN 2）<br>
+          <span class="dot plus"></span><span class="stat keep">本次新接</span> <b>SGLang +2 核 (PR #61830)</b><br>
+          <span class="dot none"></span><span class="stat drop">剩余可接</span> MTP 回滚核、SGLang Conv1d/GDN、vLLM <code>l2norm</code>
+        </td>
       </tr>
       <tr>
-        <td class="lbl">flash-attention-npu<span class="sm"><code>flash_attn_npu_3 / 4</code></span></td>
-        <td class="c"><b>9 核</b><span class="sm">v3:5 · v4:4</span></td>
-        <td class="c"><b>9 核</b><span class="sm">GQA / SWA / ViT</span></td>
-        <td>v2 不支持 950；<b>MLA 不支持 950</b>（仅 910）</td>
-        <td><span class="dot half"></span><span class="stat weak">仅 FA3 预留</span><span class="sm">vLLM 非默认 · SGLang 默认关</span></td>
-        <td><span class="dot none"></span><span class="stat drop">本期未动</span><span class="sm">排入 Batch 4</span></td>
-        <td><b>9 核可接</b>：MiniMax-M3 FP8 GQA、Step-5 SWA、4 模型 ViT 塔 PK 官方 FIA</td>
+        <td class="lbl">flash-attention-npu<span class="sm"><code>flash_attn_npu{,_3,_4}</code></span></td>
+        <td class="c"><b>17 个接口</b><span class="sm">v2:8 · v3:5 · v4:4<br>(去重 9 API 名)</span></td>
+        <td class="c"><b>17 个接口</b><span class="sm">v2:8 · v3:5 · v4:4<br>仅 910：8 (v2全量)</span></td>
+        <td class="c"><b>9 个接口</b><span class="sm">v2:0 · v3:5 · v4:4<br>双支持 9 (去重 5 API)</span></td>
+        <td class="c"><b>0 项</b><span class="sm">未开放 A6</span></td>
+        <td class="c"><b>9 个接口</b><span class="sm">去重 5 API 名<br>(含 1 metadata)</span></td>
+        <td>
+          <span class="dot half"></span><span class="stat weak">主干预留</span> 仅 FA3 预留（vLLM 非默认 · SGLang 默认关）<br>
+          <span class="dot none"></span><span class="stat drop">本次未动</span> 排入 Batch 4<br>
+          <span class="dot none"></span><span class="stat drop">剩余可接</span> 950 专属 FP8 GQA / SWA / ViT 塔 PK 官方 FIA
+        </td>
       </tr>
       <tr>
         <td class="lbl">flashinfer-ascend<span class="sm"><code>flashinfer.*</code> · A5 AOT+JIT</span></td>
-        <td class="c"><b>78 核</b></td>
-        <td class="c"><b>33 核</b><span class="sm">含 5 Top 专属 22 核</span></td>
-        <td><b>40 CANN 透传壳</b> + 2 反向 + 3 小 Shape 验证核</td>
-        <td><span class="dot full"></span><span class="stat keep">vLLM 非5Top 2族</span><span class="sm"><code>quant_flash_attn</code> / <code>hy_v4</code>；<b>5 Top = 0</b></span></td>
-        <td><span class="dot none"></span><span class="stat drop">本期未动</span><span class="sm">排入 Batch 2–4</span></td>
-        <td><b>25+ 核可接</b>：DSV4.1 11 核（已有权重）、GLM-5 6 核、Kimi 2 核、Step-5 3 核、通用 QLI/Norm</td>
+        <td class="c"><b>92 项</b><span class="sm">原生自研 52<br>+ CANN 透传 40</span></td>
+        <td class="c"><b>35 项</b><span class="sm">原生 19 + 透传 16<br>仅 910：14 原生</span></td>
+        <td class="c"><b>78 项</b><span class="sm">原生 38 + 透传 40<br>双支持 21 · 仅 950：57</span></td>
+        <td class="c"><b>0 项</b><span class="sm">未登记 A6</span></td>
+        <td class="c"><b>33 核</b><span class="sm">原生推理生产核<br>(含 5 Top 22 核)</span></td>
+        <td>
+          <span class="dot full"></span><span class="stat keep">主干已有</span> vLLM 非 5Top 2 族（<code>quant_flash_attn</code> / <code>hy_v4</code>）；<b>5 Top=0</b><br>
+          <span class="dot none"></span><span class="stat drop">本次未动</span> 排入 Batch 2–4<br>
+          <span class="dot none"></span><span class="stat drop">剩余可接</span> DSV4.1 11核(已有权重) · GLM-5 6核 · Kimi 2核 · Step-5 3核
+        </td>
       </tr>
       <tr class="total">
-        <td>合 计</td>
-        <td class="c">119 项</td>
-        <td class="c">57 核生产推理</td>
-        <td>78 项剔除，防止负优化</td>
-        <td>vLLM 8 项 · SGLang 0 项</td>
-        <td style="color:var(--red)">SGLang +2 核心标杆 (已提 PR)</td>
-        <td>Batch 2 → 4 有序推进（DSV4.1 权重已就绪）</td>
+        <td>合 计<span class="sm">闭环：仅910(22)+双支持(72)+仅950(58)=152</span></td>
+        <td class="c">152 项<span class="sm">原生 112 · 透传 40</span></td>
+        <td class="c">94 项<span class="sm">原生 78 · 透传 16</span></td>
+        <td class="c">130 项<span class="sm">原生 90 · 透传 40</span></td>
+        <td class="c">18 项<span class="sm">fla_npu</span></td>
+        <td class="c">63 项<span class="sm">57 核心 + 6 Triton</span></td>
+        <td>主干原有 vLLM 8 项 · <span style="color:var(--red)">本次 SGLang 新增 +2 核标杆 (PR #61830)</span> · 其余按 Batch 2→4 推进</td>
       </tr>
     </tbody>
   </table>
@@ -308,15 +320,21 @@
     </tbody>
   </table>
 
-  <!-- 折叠附录：明确排除项 -->
+  <!-- 折叠附录：统计口径与排除项核对 -->
   <details>
-    <summary>附录：明确排除、不纳入性能替换的 78 项算子清单（点击展开核对口径）</summary>
+    <summary>附录：全仓 152 项 → 950 有效推理池 63 项的对账口径与排除清单（点击展开）</summary>
     <div class="excl-body">
       <ul>
-        <li><b><code>flashinfer-ascend</code> 40 个 CANN 透传壳（<code>backend="cann"</code>）</b>：Sampling(10)、RoPE(6)、通用 Attention(6)、GEMM(5)、Norm(4)、MoE(3)、Activation(3)、Cascade(2)、Page(1)。底层直调官方 CANN/TorchNPU 且多一层 Python 路由开销，无单算子性能优势。</li>
-        <li><b>训练反向算子（13 个）</b>：<code>fla_npu</code> 11 个 <code>*_bwd</code> 算子 + <code>flashinfer.glm_v5</code> 2 个 <code>*_grad</code> 算子，推理框架不适用。</li>
-        <li><b>日落废弃接口（11 个）</b>：<code>fla_npu</code> 中 <code>npu_causal_conv1d</code>、<code>npu_chunk_local_cumsum</code>、<code>npu_kda_gate_cumsum</code> 等 11 个旧拆分接口将于 2027-01-15（v26.12.0）移除，严禁接入。</li>
-        <li><b>硬件不支持或尺寸受限（14+ 项）</b>：<code>flash-attention-npu</code> v2 与 MLA 不支持 950；<code>flashinfer-ascend</code> 18 个仅支持 <code>arch22</code>（910B/C）算子及 3 个小尺寸验证核（<code>single_prefill_catlass</code> / <code>matmul</code> / <code>matmul_bias_silu</code>，M/N/K≤256）。</li>
+        <li><b>硬件不支持 950（仅 910B/C，共 22 项）</b>：<code>flash-attention-npu</code> v2 全部 <b>8 个接口</b>（仅 910；另 FA3/FA4 的 MLA 特性亦仅 910 支持）+ <code>flashinfer-ascend</code> <b>14 个 910B/C 专属原生核</b>（<code>glm.flash_kda</code>、<code>glm.glm_kda_pd_verify</code>、<code>qwen.mega_gdn_decode</code>、<code>longcat.*</code>(2)、<code>gemm.gmm_local_exp*</code>(2)、<code>gemm.grouped_matmul_k_dim</code>、<code>gemm.grouped_matmul_swiglu_quant</code>、<code>attention.{block_indexer_rearrange,permute_qkv,unpermute_qkv}</code>、<code>fused_moe.{histogram,merge_chunk2}</code>）。<code>152 - 22 = 130 项</code>支持 950。</li>
+        <li><b>950 范围内明确排除项（共 67 项，<code>130 - 67 = 63 项</code>有效推理池）</b>：
+          <ul>
+            <li><b><code>flashinfer-ascend</code> 纯 CANN 透传壳（40 项）</b>：<code>backend="cann"</code>（Sampling 10、RoPE 6、Attention 6、GEMM 5、Norm 4、MoE 3、Activation 3、Cascade 2、Page 1），文档标注“无（本仓不实现该 kernel）”，无单算子性能增益。</li>
+            <li><b>训练反向算子（13 项）</b>：<code>fla_npu</code> 11 个 <code>*_bwd</code>/CP 反向相关核（其中 <code>npu_chunk_kda_bwd</code> 为 950 专属）+ <code>flashinfer.glm_v5</code> 2 个 <code>*_grad</code> 核。</li>
+            <li><b>日落废弃接口（11 项）</b>：<code>fla_npu</code> 中 <code>npu_causal_conv1d</code>、<code>npu_chunk_local_cumsum</code>、<code>npu_kda_gate_cumsum</code> 等 11 个旧拆分接口，将于 2027-01-15（v26.12.0）移除。</li>
+            <li><b>小 Shape 验证核（3 项）</b>：<code>flashinfer-ascend</code> 中 <code>ascendc.single_prefill_catlass</code>、<code>gemm.matmul</code>、<code>gemm.matmul_bias_silu</code>（约束 M/N/K≤256）。</li>
+          </ul>
+        </li>
+        <li><b>未计入 152 项的非正式/非 NPU 条目说明</b>：<code>flashinfer-ascend</code> 有 2 个仅 <code>reference</code> Host 参考项（<code>attention.decode</code> / <code>attention.prefill</code>，无 NPU 后端）；<code>fla_npu</code> <code>_stable.py</code> 有 2 个未入 <code>op_list.md</code> 的示例单测函数（<code>npu_fast_gelu_custom*</code>）；<code>flash-attention-npu</code> 的 <code>fa3_custom_mask</code> 与 <code>catlass_dsl</code> 辅助工具函数不单独计核。</li>
       </ul>
     </div>
   </details>
