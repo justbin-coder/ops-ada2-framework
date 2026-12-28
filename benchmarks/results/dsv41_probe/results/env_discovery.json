@@ -1,0 +1,775 @@
+{
+  "probe_time": "2026-12-28T16:50:23+08:00",
+  "host": "jiazhibin@<ASCEND_950_HOST>",
+  "base_dir": "/home1/justbin/dsv41_flashinfer_bench",
+  "images": [
+    {
+      "image": "bph:dsv4.1_train_torchtitan_a5_cann9.2.0_py3.11_x86",
+      "key": "img_bph_train",
+      "present": true,
+      "cann_raw": "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.0-beta.2\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.0-beta.2\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.2.0-beta.2\n/usr/local/Ascend/custom\n/usr/local/Ascend/driver\n/usr/local/Ascend/nnal\nDIR=/usr/local/Ascend/cann-9.2.0-beta.2",
+      "probe": {
+        "python": "3.11.16",
+        "executable": "/usr/local/python3.11.16/bin/python3",
+        "packages": {
+          "torch": "2.13.0+cpu",
+          "torch-npu": "2.13.0+gitfcc7937",
+          "torch_npu": "2.13.0+gitfcc7937",
+          "cann-ops-transformer": "1.0.0",
+          "triton": "3.5.0"
+        },
+        "modules": {
+          "torch": {
+            "origin": "/usr/local/python3.11.16/lib/python3.11/site-packages/torch/__init__.py",
+            "locations": [
+              "/usr/local/python3.11.16/lib/python3.11/site-packages/torch"
+            ]
+          },
+          "torch_npu": {
+            "origin": "/usr/local/python3.11.16/lib/python3.11/site-packages/torch_npu/__init__.py",
+            "locations": [
+              "/usr/local/python3.11.16/lib/python3.11/site-packages/torch_npu"
+            ]
+          },
+          "flashinfer": null,
+          "catlass": null,
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "ascend_catlass": null,
+          "catlass_dsl": null,
+          "cann_ops_transformer": {
+            "origin": "/usr/local/python3.11.16/lib/python3.11/site-packages/cann_ops_transformer/__init__.py",
+            "locations": [
+              "/usr/local/python3.11.16/lib/python3.11/site-packages/cann_ops_transformer"
+            ]
+          },
+          "vllm_ascend": null,
+          "deep_gemm": null,
+          "triton": {
+            "origin": "/usr/local/python3.11.16/lib/python3.11/site-packages/triton/__init__.py",
+            "locations": [
+              "/usr/local/python3.11.16/lib/python3.11/site-packages/triton"
+            ]
+          },
+          "tilelang": null
+        },
+        "extras": {}
+      },
+      "rank": "img_bph_train",
+      "normalized": {
+        "python": "3.11.16",
+        "packages": {
+          "torch": "2.13.0+cpu",
+          "torch-npu": "2.13.0+gitfcc7937",
+          "torch_npu": "2.13.0+gitfcc7937",
+          "cann-ops-transformer": "1.0.0",
+          "triton": "3.5.0"
+        },
+        "modules_present": {
+          "torch": "/usr/local/python3.11.16/lib/python3.11/site-packages/torch/__init__.py",
+          "torch_npu": "/usr/local/python3.11.16/lib/python3.11/site-packages/torch_npu/__init__.py",
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "cann_ops_transformer": "/usr/local/python3.11.16/lib/python3.11/site-packages/cann_ops_transformer/__init__.py",
+          "triton": "/usr/local/python3.11.16/lib/python3.11/site-packages/triton/__init__.py"
+        },
+        "cann_env_lines": [
+          "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+          "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.0-beta.2",
+          "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.0-beta.2",
+          "/usr/local/Ascend/ascend-toolkit",
+          "/usr/local/Ascend/cann",
+          "/usr/local/Ascend/cann-9.2.0-beta.2",
+          "/usr/local/Ascend/custom",
+          "/usr/local/Ascend/driver"
+        ],
+        "has_flashinfer": false,
+        "has_catlass": false,
+        "has_cann_ops_transformer": true,
+        "has_vllm_ascend": false,
+        "has_deep_gemm": false
+      }
+    },
+    {
+      "image": "swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:9.2.1-950-ubuntu22.04-py3.12",
+      "rank": "img_cann_921_base",
+      "present": true,
+      "cann_raw": "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.1\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.1\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.2.1\n/usr/local/Ascend/nnal\nDIR=/usr/local/Ascend/cann-9.2.1",
+      "probe": {
+        "python": "3.12.16",
+        "executable": "/usr/local/python3.12.16/bin/python3",
+        "packages": {
+          "cann-ops-transformer": "1.0.0"
+        },
+        "modules": {
+          "torch": null,
+          "torch_npu": null,
+          "flashinfer": null,
+          "catlass": null,
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "ascend_catlass": null,
+          "catlass_dsl": null,
+          "cann_ops_transformer": {
+            "origin": "/usr/local/Ascend/cann-9.2.1/python/site-packages/cann_ops_transformer/__init__.py",
+            "locations": [
+              "/usr/local/Ascend/cann-9.2.1/python/site-packages/cann_ops_transformer"
+            ]
+          },
+          "vllm_ascend": null,
+          "deep_gemm": null,
+          "triton": null,
+          "tilelang": null
+        },
+        "extras": {}
+      },
+      "normalized": {
+        "python": "3.12.16",
+        "packages": {
+          "cann-ops-transformer": "1.0.0"
+        },
+        "modules_present": {
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "cann_ops_transformer": "/usr/local/Ascend/cann-9.2.1/python/site-packages/cann_ops_transformer/__init__.py"
+        },
+        "cann_env_lines": [
+          "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+          "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.1",
+          "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.1",
+          "/usr/local/Ascend/ascend-toolkit",
+          "/usr/local/Ascend/cann",
+          "/usr/local/Ascend/cann-9.2.1",
+          "/usr/local/Ascend/nnal",
+          "DIR=/usr/local/Ascend/cann-9.2.1"
+        ],
+        "has_flashinfer": false,
+        "has_catlass": false,
+        "has_cann_ops_transformer": true,
+        "has_vllm_ascend": false,
+        "has_deep_gemm": false
+      }
+    },
+    {
+      "image": "dsv41-singlecard:2026-09-26-clean",
+      "key": "img_dsv41_single",
+      "present": true,
+      "cann_raw": "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest\nCANN_VERSION=9.2.0-beta.2\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.0-beta.2\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.0-beta.2\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.2.0-beta.2\n/usr/local/Ascend/driver\n/usr/local/Ascend/ds41_site\n/usr/local/Ascend/dsv41_prebuilt\n/usr/local/Ascend/firmware\n/usr/local/Ascend/nnal\nDIR=/usr/local/Ascend/cann-9.2.0-beta.2",
+      "probe": {
+        "python": "3.12.13",
+        "executable": "/usr/local/python3.12.13/bin/python3",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4.dev20260715",
+          "torch_npu": "2.10.0.post4.dev20260715",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.19.1rc2.dev1816+g3c2cf3edb.d20260901",
+          "vllm": "0.27.1+empty",
+          "triton": "3.2.0"
+        },
+        "modules": {
+          "torch": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch"
+            ]
+          },
+          "torch_npu": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu"
+            ]
+          },
+          "flashinfer": null,
+          "catlass": null,
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "ascend_catlass": null,
+          "catlass_dsl": null,
+          "cann_ops_transformer": {
+            "origin": "/usr/local/Ascend/cann-9.2.0-beta.2/python/site-packages/cann_ops_transformer/__init__.py",
+            "locations": [
+              "/usr/local/Ascend/cann-9.2.0-beta.2/python/site-packages/cann_ops_transformer"
+            ]
+          },
+          "vllm_ascend": {
+            "origin": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+            "locations": [
+              "/vllm-workspace/vllm-ascend/vllm_ascend"
+            ]
+          },
+          "deep_gemm": null,
+          "triton": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/triton"
+            ]
+          },
+          "tilelang": null
+        },
+        "extras": {
+          "vllm_ascend_files": [
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so"
+          ]
+        }
+      },
+      "rank": "img_dsv41_single",
+      "normalized": {
+        "python": "3.12.13",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4.dev20260715",
+          "torch_npu": "2.10.0.post4.dev20260715",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.19.1rc2.dev1816+g3c2cf3edb.d20260901",
+          "vllm": "0.27.1+empty",
+          "triton": "3.2.0"
+        },
+        "modules_present": {
+          "torch": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+          "torch_npu": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "cann_ops_transformer": "/usr/local/Ascend/cann-9.2.0-beta.2/python/site-packages/cann_ops_transformer/__init__.py",
+          "vllm_ascend": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+          "triton": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py"
+        },
+        "cann_env_lines": [
+          "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+          "CANN_VERSION=9.2.0-beta.2",
+          "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.0-beta.2",
+          "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.0-beta.2",
+          "/usr/local/Ascend/ascend-toolkit",
+          "/usr/local/Ascend/cann",
+          "/usr/local/Ascend/cann-9.2.0-beta.2",
+          "/usr/local/Ascend/driver"
+        ],
+        "has_flashinfer": false,
+        "has_catlass": false,
+        "has_cann_ops_transformer": true,
+        "has_vllm_ascend": true,
+        "has_deep_gemm": false
+      }
+    },
+    {
+      "image": "fla_gdn_verify:env1",
+      "key": "img_fla_gdn",
+      "present": true,
+      "cann_raw": "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/driver\n/usr/local/Ascend/nnal\nDIR=/usr/local/Ascend/cann-9.1.0",
+      "probe": {
+        "python": "3.12.13",
+        "executable": "/usr/local/python3.12.13/bin/python3",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "torch_npu": "2.10.0.post7",
+          "cann-ops-transformer": "1.0.0",
+          "triton": "3.6.0"
+        },
+        "modules": {
+          "torch": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch"
+            ]
+          },
+          "torch_npu": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu"
+            ]
+          },
+          "flashinfer": null,
+          "catlass": null,
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "ascend_catlass": null,
+          "catlass_dsl": null,
+          "cann_ops_transformer": {
+            "origin": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+            "locations": [
+              "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer"
+            ]
+          },
+          "vllm_ascend": null,
+          "deep_gemm": null,
+          "triton": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/triton"
+            ]
+          },
+          "tilelang": null
+        },
+        "extras": {}
+      },
+      "rank": "img_fla_gdn",
+      "normalized": {
+        "python": "3.12.13",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "torch_npu": "2.10.0.post7",
+          "cann-ops-transformer": "1.0.0",
+          "triton": "3.6.0"
+        },
+        "modules_present": {
+          "torch": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+          "torch_npu": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "cann_ops_transformer": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+          "triton": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py"
+        },
+        "cann_env_lines": [
+          "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+          "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0",
+          "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/ascend-toolkit",
+          "/usr/local/Ascend/cann",
+          "/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/driver",
+          "/usr/local/Ascend/nnal"
+        ],
+        "has_flashinfer": false,
+        "has_catlass": false,
+        "has_cann_ops_transformer": true,
+        "has_vllm_ascend": false,
+        "has_deep_gemm": false
+      }
+    },
+    {
+      "image": "m.daocloud.io/quay.io/ascend/vllm-ascend:glm-5.3-flash-a5-openeuler",
+      "key": "img_vllm_glm53",
+      "present": true,
+      "cann_raw": "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/nnal\nDIR=/usr/local/Ascend/cann-9.1.0",
+      "probe": {
+        "python": "3.12.13",
+        "executable": "/usr/local/python3.12.13/bin/python3",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post2",
+          "torch_npu": "2.10.0.post2",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.1.dev50+gdb701c1fd",
+          "vllm": "0.23.0+empty",
+          "triton": "3.2.0"
+        },
+        "modules": {
+          "torch": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch"
+            ]
+          },
+          "torch_npu": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu"
+            ]
+          },
+          "flashinfer": null,
+          "catlass": null,
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "ascend_catlass": null,
+          "catlass_dsl": null,
+          "cann_ops_transformer": {
+            "origin": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+            "locations": [
+              "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer"
+            ]
+          },
+          "vllm_ascend": {
+            "origin": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+            "locations": [
+              "/vllm-workspace/vllm-ascend/vllm_ascend"
+            ]
+          },
+          "deep_gemm": null,
+          "triton": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/triton"
+            ]
+          },
+          "tilelang": null
+        },
+        "extras": {
+          "vllm_ascend_files": [
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/op_tiling/liboptiling.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64/libcust_opmaster_rt2.0.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/cpu/aicpu_kernel/impl/libtransformer_aicpu_kernels.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_proto/lib/linux/x86_64/libcust_opsproto_rt2.0.so"
+          ]
+        }
+      },
+      "rank": "img_vllm_glm53",
+      "normalized": {
+        "python": "3.12.13",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post2",
+          "torch_npu": "2.10.0.post2",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.1.dev50+gdb701c1fd",
+          "vllm": "0.23.0+empty",
+          "triton": "3.2.0"
+        },
+        "modules_present": {
+          "torch": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+          "torch_npu": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "cann_ops_transformer": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+          "vllm_ascend": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+          "triton": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py"
+        },
+        "cann_env_lines": [
+          "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+          "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0",
+          "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/ascend-toolkit",
+          "/usr/local/Ascend/cann",
+          "/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/nnal",
+          "DIR=/usr/local/Ascend/cann-9.1.0"
+        ],
+        "has_flashinfer": false,
+        "has_catlass": false,
+        "has_cann_ops_transformer": true,
+        "has_vllm_ascend": true,
+        "has_deep_gemm": false
+      }
+    },
+    {
+      "image": "m.daocloud.io/quay.io/ascend/vllm-ascend:nightly-main-a5",
+      "key": "img_vllm_nightly",
+      "present": true,
+      "cann_raw": "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/nnal\nDIR=/usr/local/Ascend/cann-9.1.0",
+      "probe": {
+        "python": "3.12.13",
+        "executable": "/usr/local/python3.12.13/bin/python3",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4",
+          "torch_npu": "2.10.0.post4",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.19.1rc2.dev2780+g9df31e4e6",
+          "vllm": "0.30.0+empty",
+          "triton": "3.2.0"
+        },
+        "modules": {
+          "torch": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch"
+            ]
+          },
+          "torch_npu": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu"
+            ]
+          },
+          "flashinfer": null,
+          "catlass": null,
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "ascend_catlass": null,
+          "catlass_dsl": null,
+          "cann_ops_transformer": {
+            "origin": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+            "locations": [
+              "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer"
+            ]
+          },
+          "vllm_ascend": {
+            "origin": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+            "locations": [
+              "/vllm-workspace/vllm-ascend/vllm_ascend"
+            ]
+          },
+          "deep_gemm": null,
+          "triton": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/triton"
+            ]
+          },
+          "tilelang": null
+        },
+        "extras": {
+          "vllm_ascend_files": [
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/op_tiling/liboptiling.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64/libcust_opmaster_rt2.0.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/cpu/aicpu_kernel/impl/libtransformer_aicpu_kernels.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_proto/lib/linux/x86_64/libcust_opsproto_rt2.0.so"
+          ]
+        }
+      },
+      "rank": "img_vllm_nightly",
+      "normalized": {
+        "python": "3.12.13",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4",
+          "torch_npu": "2.10.0.post4",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.19.1rc2.dev2780+g9df31e4e6",
+          "vllm": "0.30.0+empty",
+          "triton": "3.2.0"
+        },
+        "modules_present": {
+          "torch": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+          "torch_npu": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "cann_ops_transformer": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+          "vllm_ascend": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+          "triton": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py"
+        },
+        "cann_env_lines": [
+          "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+          "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0",
+          "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/ascend-toolkit",
+          "/usr/local/Ascend/cann",
+          "/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/nnal",
+          "DIR=/usr/local/Ascend/cann-9.1.0"
+        ],
+        "has_flashinfer": false,
+        "has_catlass": false,
+        "has_cann_ops_transformer": true,
+        "has_vllm_ascend": true,
+        "has_deep_gemm": false
+      }
+    },
+    {
+      "image": "m.daocloud.io/quay.io/ascend/vllm-ascend:v0.23.0.post1-a5",
+      "key": "img_vllm_v023",
+      "present": true,
+      "cann_raw": "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/nnal\nDIR=/usr/local/Ascend/cann-9.1.0",
+      "probe": {
+        "python": "3.12.13",
+        "executable": "/usr/local/python3.12.13/bin/python3",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4",
+          "torch_npu": "2.10.0.post4",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.23.0.post1",
+          "vllm": "0.23.0+empty",
+          "triton": "3.2.0"
+        },
+        "modules": {
+          "torch": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch"
+            ]
+          },
+          "torch_npu": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu"
+            ]
+          },
+          "flashinfer": null,
+          "catlass": null,
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "ascend_catlass": null,
+          "catlass_dsl": null,
+          "cann_ops_transformer": {
+            "origin": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+            "locations": [
+              "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer"
+            ]
+          },
+          "vllm_ascend": {
+            "origin": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+            "locations": [
+              "/vllm-workspace/vllm-ascend/vllm_ascend"
+            ]
+          },
+          "deep_gemm": null,
+          "triton": {
+            "origin": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py",
+            "locations": [
+              "/usr/local/python3.12.13/lib/python3.12/site-packages/triton"
+            ]
+          },
+          "tilelang": null
+        },
+        "extras": {
+          "vllm_ascend_files": [
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-x86_64-linux-gnu.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/op_tiling/liboptiling.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64/libcust_opmaster_rt2.0.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/cpu/aicpu_kernel/impl/libtransformer_aicpu_kernels.so",
+            "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_proto/lib/linux/x86_64/libcust_opsproto_rt2.0.so"
+          ]
+        }
+      },
+      "rank": "img_vllm_v023",
+      "normalized": {
+        "python": "3.12.13",
+        "packages": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4",
+          "torch_npu": "2.10.0.post4",
+          "cann-ops-transformer": "1.0.0",
+          "vllm-ascend": "0.23.0.post1",
+          "vllm": "0.23.0+empty",
+          "triton": "3.2.0"
+        },
+        "modules_present": {
+          "torch": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+          "torch_npu": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+          "catlass.tla": "ERR:ModuleNotFoundError:No module named 'catlass'",
+          "cann_ops_transformer": "/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py",
+          "vllm_ascend": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py",
+          "triton": "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/__init__.py"
+        },
+        "cann_env_lines": [
+          "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+          "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0",
+          "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/ascend-toolkit",
+          "/usr/local/Ascend/cann",
+          "/usr/local/Ascend/cann-9.1.0",
+          "/usr/local/Ascend/nnal",
+          "DIR=/usr/local/Ascend/cann-9.1.0"
+        ],
+        "has_flashinfer": false,
+        "has_catlass": false,
+        "has_cann_ops_transformer": true,
+        "has_vllm_ascend": true,
+        "has_deep_gemm": false
+      }
+    }
+  ],
+  "public_dir_listing": "總用量 6937620\ndrwxrwxrwx.  2 root        root              4096  9月 28 11:14 .\ndrwxrwxrwx  20 root        root              4096 12月 26 16:14 ..\n-rw-r--r--.  1 wandongdong wandongdong 2092484437  9月  1 15:08 Ascend-cann_9.1.1_linux-x86_64.run\n-rw-r--r--.  1 wandongdong wandongdong 2548719669  9月  1 07:02 Ascend-cann-950-ops_9.1.1_linux-x86_64.run\n-rwxrwxrwx.  1 root        root           2614940  9月 23 17:22 cann_shmem-1.6.0-cp312-cp312-linux_x86_64.whl\n-rwxrwxrwx.  1 root        root         189749908  9月 23 17:22 triton_ascend-3.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl\n-rw-r--r--.  1 wandongdong wandongdong  767196067  9月 28 11:14 Triton-Ascend-Innersource 26.2.0.manylinux_0917.zip\n-rw-r--r--.  1 wandongdong wandongdong  651788288  9月 28 11:19 Triton-Ascend-Innersource 26.2.0.manylinux_0918.zip\n-rw-r--r--.  1 wandongdong wandongdong  851550028  9月 28 11:08 Triton-Ascend-Innersource 26.2.0.manylinux_0924.zip",
+  "public_wheels": "",
+  "huawei_pypi": "ascend-catlass: 2.3.0 only; wheels: ascend_catlass-2.3.0-cp310..cp313-{x86_64,aarch64}-manylinux_2_27/2_28.\nascend-catlass-dsl: 2.1.0, 2.2.0, 2.2.1, 2.3.0 (2.3.0 is py3-none-any); cp310..cp313 platform wheels for <=2.2.1.\nflashinfer-ascend / flashinfer-ascend-a5: not published on repo.huaweicloud.com PyPI simple index (see pypi_probe_http).",
+  "container_jiazhibin_sglang_950_probe": "CANN_ENV:\nASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.1.0\nASCEND_HOME_PATH=/usr/local/Ascend/cann-9.1.0\nCANN_DIRS:\n/usr/local/Ascend/ascend-toolkit\n/usr/local/Ascend/cann\n/usr/local/Ascend/cann-9.1.0\n/usr/local/Ascend/driver\n/usr/local/Ascend/nnal\nCOMPILER:\n/usr/bin/c++\n/usr/bin/g++\n/usr/bin/gcc\nBENCH_DIR:\nls: cannot access '/home1/justbin/dsv41_flashinfer_bench': No such file or directory\n{\"python\": \"3.12.13\", \"packages\": {\"torch\": \"2.10.0+cpu\", \"torch-npu\": \"2.10.0.post7\", \"cann-ops-transformer\": \"1.0.0\", \"triton\": \"3.6.0\"}, \"modules\": {\"torch\": \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py\", \"torch_npu\": \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py\", \"flashinfer\": null, \"catlass\": null, \"catlass.tla\": \"ERR:ModuleNotFoundError\", \"ascend_catlass\": null, \"catlass_dsl\": null, \"cann_ops_transformer\": \"/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py\", \"vllm_ascend\": null, \"deep_gemm\": null}}\n",
+  "vllm_baseline_source_check": "--- vllm_ascend source ---\n/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla\n/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla_metadata\n/vllm-workspace/vllm-ascend/csrc/mla_preprocess\n/vllm-workspace/vllm-ascend/csrc/mla_preprocess/mla_preprocess_torch_adpt.h\n/vllm-workspace/vllm-ascend/examples/eplb/eplb_deepseek.py\n/vllm-workspace/vllm-ascend/tests/deepseek_v41_utils.py\n/vllm-workspace/vllm-ascend/vllm_ascend/attention/mixed_quant_sparse_flash_mla.py\n/vllm-workspace/vllm-ascend/vllm_ascend/attention/mla_v1.py\n/vllm-workspace/vllm-ascend/vllm_ascend/attention/sparse_flash_mla.py\n/vllm-workspace/vllm-ascend/vllm_ascend/models/deepseek_mtp.py\n/vllm-workspace/vllm-ascend/vllm_ascend/models/deepseek_v4\n/vllm-workspace/vllm-ascend/vllm_ascend/models/deepseek_v41\n/vllm-workspace/vllm-ascend/vllm_ascend/ops/kimi_mla.py\n/vllm-workspace/vllm-ascend/vllm_ascend/ops/mla.py\n--- grep op names in vllm-ascend ---\n/vllm-workspace/vllm-ascend/tests/ut/attention/test_dsa_v41_cp.py\n/vllm-workspace/vllm-ascend/tests/ut/ops/test_packaged_attention.py\n/vllm-workspace/vllm-ascend/tests/ut/quantization/methods/kv_cache/turboquant/test_operators.py\n/vllm-workspace/vllm-ascend/vllm_ascend/attention/dsa_attn_kv_plan.py\n/vllm-workspace/vllm-ascend/vllm_ascend/attention/dsa_v41.py\n/vllm-workspace/vllm-ascend/vllm_ascend/attention/mixed_quant_sparse_flash_mla.py\n/vllm-workspace/vllm-ascend/vllm_ascend/models/deepseek_v41/mixed_quant_attention.py\n/vllm-workspace/vllm-ascend/vllm_ascend/ops/packaged_attention.py\n/vllm-workspace/vllm-ascend/vllm_ascend.egg-info/SOURCES.txt\n--- grep op names in cann_ops_transformer ---\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__init__.py\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/csrc/mixed_quant_sparse_flash_mla.cpp\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/graph_convert/graph_convert_mixed_quant_sparse_flash_mla.py\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/mixed_quant_sparse_flash_mla.py\n--- cann_ops_transformer tree ---\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__init__.py\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/__pycache__/__init__.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/common/inc/aclnn_common.h\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/common/inc/hccl_common.h\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/flash_attn.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/get_low_latency_ccl_buffer_size.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/lightning_indexer.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/low_latency_combine.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/low_latency_dispatch.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/mega_moe.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/mhc_post.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/mhc_pre_sinkhorn.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/sparse_flash_mla.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/sparse_flash_mla_grad.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/docs/zh/sparse_lightning_indexer_kl_loss_grad.md\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/op_builder/__pycache__/builder.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/op_builder/builder.py\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__init__.py\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/__init__.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/comm_context.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/deep_ep.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/flash_attn.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/flash_attn_metadata.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/lightning_indexer.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/mega_moe.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/mhc_post.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/mhc_post_backward.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/mhc_pre_sinkhorn.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/mhc_pre_sinkhorn_backward.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/mixed_quant_sparse_flash_mla.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/moe_distribute_combine.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/moe_distribute_dispatch.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/quant_lightning_indexer.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/sparse_flash_mla.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-packages/cann_ops_transformer/ops/__pycache__/sparse_flash_mla_grad.cpython-312.pyc\n/usr/local/Ascend/cann-9.1.0/python/site-pac",
+  "probe_updated": "2026-12-28",
+  "host_health_observed": {
+    "npu_ids_ok": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "npu_ids_critical_untouched": [
+      2
+    ],
+    "npu_0_owner_container": "jiazhibin_sglang_950 (image fla_gdn_verify:env1, Up 2 days, mount /mnt/docker/jiazhibin/ops-ada2-framework -> /workspace)",
+    "npu_launched_by_this_probe": false
+  },
+  "pypi_probe_http": {
+    "ascend-catlass": {
+      "release_count": 8,
+      "releases": [
+        "=3.10\">ascend_catlass-2.3.0-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass-2.3.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass-2.3.0-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass-2.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass-2.3.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass-2.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass-2.3.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass-2.3.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+      ]
+    },
+    "ascend-catlass-dsl": {
+      "release_count": 25,
+      "releases": [
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.1.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+        "=3.10\">ascend_catlass_dsl-2.2.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "=3.10\">ascend_catlass_dsl-2.3.0-py3-none-any.whl"
+      ]
+    },
+    "flashinfer-ascend": {
+      "release_count": 0,
+      "releases": []
+    },
+    "flashinfer-ascend-a5": {
+      "release_count": 0,
+      "releases": []
+    }
+  },
+  "flashinfer_source_analysis": {
+    "repo": "<LOCAL_HOME>/.gemini/antigravity-cli/brain/680c4c86-3c23-462d-88c2-f5ccfa5c9250/scratch/repos/flashinfer-ascend",
+    "version": "0.1.0.dev0",
+    "python_requires": ">=3.10",
+    "optional_dependencies": {
+      "catlass-dsl": [
+        "ascend-catlass==2.3.0"
+      ],
+      "tilelang": [
+        "tilelang==0.1.16"
+      ]
+    },
+    "operators": {
+      "deepseek_v4_1.mixed_quant_sparse_flash_mla": {
+        "backend": "catlass_dsl (CatlassDslImplementation, source PythonKernel(language='catlass_dsl'), compile_mode AOT, graph_capability CAPTURE_SAFE)",
+        "validated_environment": "Ascend950DT; torch 2.10.0+cpu; torch_npu 2.10.0.post7; CANN 9.3.0; CATLASS Python 2.3.0",
+        "runtime": "imports catlass.tla (wheel ascend-catlass==2.3.0); kernels.py JIT compiles via tla.compile; first use also builds host C++ launcher csrc/catlass_dsl/launcher.cpp (.so linking torch/torch_npu/ascendcl) requiring c++ toolchain; runner raises RuntimeError if module catlass missing"
+      },
+      "deepseek_v4_1.mla_prolog_950": {
+        "backend": "catlass_dsl (CatlassDslImplementation)",
+        "validated_environment": "Ascend950DT (32 Cube / 64 Vector); TorchNPU 2.10.0.post7; CANN 9.3.0; CATLASS Python 2.3.0; TASK_QUEUE_ENABLE=0",
+        "runtime": "catlass.tla JIT + host launcher, same as above"
+      },
+      "deepseek_v4_1.mla_epilogue_950": {
+        "backend": "catlass_dsl (CatlassDslImplementation)",
+        "validated_environment": "Ascend950DT; torch 2.10.0+cpu; torch_npu 2.10.0.post7; CANN 9.3.0; CATLASS Python 2.3.0",
+        "runtime": "catlass.tla JIT + host launcher"
+      },
+      "deepseek_v4_1.mega_gate": {
+        "backend": "ascendc (AscendCImplementation, C++ kernel csrc/kernels/models/deepseek_v4_1/mega_gate/op_kernel/fi_bf16_mega_gate.cpp, arch35/deep_gemm headers)",
+        "build_requirement": "CANN dev tools + CMake + C++17 compiler, AOT native binding/op package build; no catlass_dsl dependency",
+        "soc": "Ascend950 only"
+      }
+    },
+    "repo_test_coverage_note": "docs/development/testing.md states catlass_dsl numerical correctness is not covered by the repo's standard pytest script; public interface + graph replay tests exist under tests/operators/models/deepseek_v4_1/ but require NPU + ascend-catlass."
+  },
+  "pk_status": "BLOCKED_NOT_RUN",
+  "pk_blockers": [
+    "jiazhibin_sglang_950 / fla_gdn_verify:env1 runs CANN 9.1.0; deepseek_v4_1 catlass_dsl operators declare validated environment CANN 9.3.0 (CATLASS Python 2.3.0).",
+    "No image on host has flashinfer (flashinfer-ascend) preinstalled; no printed flashinfer-ascend wheel; repo checkout exists only locally (not on remote host or in container).",
+    "No image on host has ascend-catlass / catlass.tla installed; Huawei PyPI now offers ascend-catlass 2.3.0 wheels, but installing into jiazhibin_sglang_950 would modify the shared/prepared container env and CANN 9.1.0 is still below the validated stack.",
+    "jiazhibin_sglang_950 only mounts /workspace -> /mnt/docker/jiazhibin/ops-ada2-framework; /home1/justbin/dsv41_flashinfer_bench is not bind-mounted, so neither remote checkout nor results dir is visible inside the running container.",
+    "NPU 0 is exclusively attached to the running jiazhibin_sglang_950 container; cannot start another NPU container on NPU 0 without stopping it; NPU 2 is Critical and all other cards are associated with other containers."
+  ],
+  "closest_image_plans": {
+    "torch_stack_closest": "fla_gdn_verify:env1 (CANN 9.1.0; torch 2.10.0+cpu; torch_npu 2.10.0.post7) — matches torch/torch_npu of validated env, but CANN 9.1.0 < 9.3.0 and lacks catlass/flashinfer.",
+    "cann_glibc_closest": "swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:9.2.1-950-ubuntu22.04-py3.12 — CANN 9.2.1 closest CANN but image only has cann_ops_transformer (no torch/torch_npu/catlass/flashinfer).",
+    "vllm_baseline_closest": "m.daocloud.io/quay.io/ascend/vllm-ascend:nightly-main-a5 — CANN 9.1.0, torch 2.10.0+cpu, torch_npu 2.10.0.post4, vllm-ascend 0.19.1rc2.dev2780, contains vllm_ascend/attention/mixed_quant_sparse_flash_mla.py and cann_ops_transformer/ops/mixed_quant_sparse_flash_mla.py (+ csrc). No catlass/flashinfer.",
+    "recommended_future_stack": "New dedicated image/container: CANN 9.3.0 (950) + torch 2.10.0+cpu + torch_npu 2.10.0.post7 + ascend-catlass 2.3.0 wheel (cp312 x86_64) + flashinfer-ascend source/wheel (flashinfer_ascend_a5 build from repo, since not on Huawei PyPI) + c++ toolchain; bind-mount bench dir; run on owned NPU 0."
+  }
+}

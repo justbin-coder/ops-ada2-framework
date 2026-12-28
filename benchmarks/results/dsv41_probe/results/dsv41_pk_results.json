@@ -1,0 +1,42 @@
+{
+  "task": "Batch 2 DeepSeek-V4.1-Flash x flashinfer-ascend mixed_quant_sparse_flash_mla PK",
+  "date": "2026-12-28",
+  "status": "BLOCKED_NOT_RUN",
+  "raw_ms": {},
+  "note": "No benchmark numbers were produced; no synthetic or estimated numbers included. See DSV41_PROBE_REPORT.md and env_discovery.json for measured environment facts and exact blockers.",
+  "operator": {
+    "flashinfer": "deepseek_v4_1.mixed_quant_sparse_flash_mla (backend=catlass_dsl, kernel_id=catlass_dsl/deepseek_v4_1/mixed_quant_sparse_flash_mla/Ascend950)",
+    "baseline": "vllm-ascend mixed_quant_sparse_flash_mla (vllm_ascend/attention/mixed_quant_sparse_flash_mla.py via cann_ops_transformer/ops/mixed_quant_sparse_flash_mla.py)"
+  },
+  "required_benchmark_protocol": {
+    "l2_flush_mb": 256,
+    "samples": 21,
+    "statistic": "median P50",
+    "graph": "ACLGraph capture/replay",
+    "accuracy_bf16": ">=99% elements within atol=rtol=2^-6 and max_abs<=1.0",
+    "timing_breakdown": [
+      "JIT cold compile",
+      "cache restore",
+      "steady-state"
+    ]
+  },
+  "blockers": [
+    "jiazhibin_sglang_950 / fla_gdn_verify:env1 runs CANN 9.1.0; deepseek_v4_1 catlass_dsl operators declare validated environment CANN 9.3.0 (CATLASS Python 2.3.0).",
+    "No image on host has flashinfer (flashinfer-ascend) preinstalled; no printed flashinfer-ascend wheel; repo checkout exists only locally (not on remote host or in container).",
+    "No image on host has ascend-catlass / catlass.tla installed; Huawei PyPI now offers ascend-catlass 2.3.0 wheels, but installing into jiazhibin_sglang_950 would modify the shared/prepared container env and CANN 9.1.0 is still below the validated stack.",
+    "jiazhibin_sglang_950 only mounts /workspace -> /mnt/docker/jiazhibin/ops-ada2-framework; /home1/justbin/dsv41_flashinfer_bench is not bind-mounted, so neither remote checkout nor results dir is visible inside the running container.",
+    "NPU 0 is exclusively attached to the running jiazhibin_sglang_950 container; cannot start another NPU container on NPU 0 without stopping it; NPU 2 is Critical and all other cards are associated with other containers."
+  ],
+  "required_stack": {
+    "cann": "9.3.0 (validated for all three deepseek_v4_1 catlass_dsl ops); closest host image is CANN 9.2.1 base or 9.2.0-beta.2 dev images, below validated.",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0.post7",
+    "ascend_catlass": "2.3.0 (ascend_catlass-2.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl on Huawei Cloud PyPI; provides import catlass / catlass.tla)",
+    "flashinfer_ascend": "source repo 0.1.0.dev0 built as flashinfer_ascend_a5 wheel or PYTHONPATH source + catlass_dsl host launcher JIT build (needs c++ + torch/torch_npu/CANN headers); no wheel on Huawei PyPI simple index",
+    "baseline_image": "m.daocloud.io/quay.io/ascend/vllm-ascend:nightly-main-a5 (contains vllm_ascend + cann_ops_transformer baseline sources, CANN 9.1.0)"
+  },
+  "evidence_files": [
+    "results/env_discovery.json",
+    "results/image_probe2_raw.jsonl"
+  ]
+}
