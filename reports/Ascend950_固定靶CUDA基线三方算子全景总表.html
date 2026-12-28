@@ -127,13 +127,13 @@
   <div class="kpi-bar">
     <div class="kpi red">
       <div class="k-lbl">CUDA 固定靶基线（三仓）</div>
-      <div class="k-val">31 项</div>
-      <div class="k-sub">原始 70 符号（FLA 5 · FA 5 · FI 21）</div>
+      <div class="k-val">32 项</div>
+      <div class="k-sub">原始 78 符号（FLA含归口 6 · FA 5 · FI 21）</div>
     </div>
     <div class="kpi red">
       <div class="k-lbl">950 原生可用（框架主战场）</div>
-      <div class="k-val">11 项</div>
-      <div class="k-sub">已闭环 5 项 + 待适配 6 项</div>
+      <div class="k-val">12 项</div>
+      <div class="k-sub">已闭环 5 项 + 待适配 7 项</div>
     </div>
     <div class="kpi">
       <div class="k-lbl">① 框架已接入闭环</div>
@@ -142,8 +142,8 @@
     </div>
     <div class="kpi">
       <div class="k-lbl">② 原生就绪·框架待适配</div>
-      <div class="k-val">6 项</div>
-      <div class="k-sub">FA3/4 (4) + FI 稀疏MLA/Norm (2)</div>
+      <div class="k-val">7 项</div>
+      <div class="k-sub">FLA(1) + FA(4) + FI(2)</div>
     </div>
     <div class="kpi">
       <div class="k-lbl">③ 仅 CANN 透传（非替代）</div>
@@ -161,8 +161,8 @@
   <div class="toolbar">
     <div class="fgrp" id="repoFilters">
       <b>算子仓：</b>
-      <button class="btn active" data-val="ALL">全部 (31)</button>
-      <button class="btn" data-val="FLA">FLA (5项 / 23符号)</button>
+      <button class="btn active" data-val="ALL">全部 (32)</button>
+      <button class="btn" data-val="FLA">FLA含归口 (6项 / 31符号)</button>
       <button class="btn" data-val="FA">FA (5项 / 16符号)</button>
       <button class="btn" data-val="FlashInfer">FlashInfer (21项 / 31符号)</button>
     </div>
@@ -170,16 +170,16 @@
       <b>闭环分流：</b>
       <button class="btn active" data-val="ALL">全部</button>
       <button class="btn" data-val="done">已闭环 (5)</button>
-      <button class="btn" data-val="adapt">950原生·待适配 (6)</button>
+      <button class="btn" data-val="adapt">950原生·待适配 (7)</button>
       <button class="btn" data-val="passthrough">CANN透传 (9)</button>
       <button class="btn" data-val="repo_gap">反哺算子仓 (11)</button>
     </div>
-    <div class="cnt-tip" id="cntTip">当前显示 31 / 31 项</div>
+    <div class="cnt-tip" id="cntTip">当前显示 32 / 32 项</div>
   </div>
 
   <div class="sec-h">
-    一、5×Top CUDA 固定靶三方算子全景核验总表（31 项逻辑 API = 70 个原始调用符号，零遗漏）
-    <span>按「FLA → FA → FlashInfer」与闭环状态排序</span>
+    一、5×Top CUDA 固定靶三方算子全景核验总表（32 项逻辑 API = 78 个原始调用符号，零遗漏）
+    <span>按「FLA(含FlashKDA/causal-conv1d归口) → FA → FlashInfer」排序</span>
   </div>
 
   <table id="mainTbl">
@@ -233,11 +233,11 @@
           <td class="c idx">2</td>
           <td class="c repo-cell"><span class="repo-pill repo-fla">FLA</span></td>
           <td class="api">
-            <div>fla.ops.chunk_kda</div>
-            <div class="subnote">归并 9 符号 · 含 chunk_kda_fwd / intra / cumsum / recompute_w_u / fwd_h / fwd_o_gk</div>
+            <div>fla.ops.chunk_kda (+ FlashKDA.fwd)</div>
+            <div class="subnote">归并 11 符号 · 含 fla chunk_kda 子核(9) + vllm-project/FlashKDA fwd/workspace(2，P0高频)</div>
           </td>
           <td class="c">KDA Prefill</td>
-          <td><b>1 靶点</b><br><span class="subnote">SGLang: GLM-5.3（同架构 Kimi-K3.1）</span></td>
+          <td><b>2 靶点</b><br><span class="subnote">vLLM: GLM-5.3/Kimi-K3.1；SGLang: GLM-5.3</span></td>
           <td>950 原生融合 Ascend C 已就绪（fla_npu.ops.ascendc.chunk_kda_fwd C=32）</td>
           <td class="iface">已接 fla_npu.ops.ascendc.chunk_kda_fwd</td>
           <td class="iface">原 Triton fused_kda_gate + 拆分核 → 已接 fla_npu</td>
@@ -277,8 +277,24 @@
           <td class="c"><span class="p0">P0</span></td>
           <td>随 chunk_kda_fwd (C=32) 融合消解，PR #61830 已闭环</td>
         </tr>
-        <tr data-repo="FLA" data-bucket="repo_gap">
+        <tr data-repo="FLA" data-bucket="adapt">
           <td class="c idx">5</td>
+          <td class="c repo-cell"><span class="repo-pill repo-fla">FLA</span></td>
+          <td class="api">
+            <div>causal_conv1d.{causal_conv1d_fn, update} (归口自 causal-conv1d)</div>
+            <div class="subnote">归并 6 符号 · CUDA 独立 causal-conv1d 仓(6符号)，昇腾整合在 fla_npu/ops/triton/triton_core/causal_conv1d.py</div>
+          </td>
+          <td class="c">因果一维卷积</td>
+          <td><b>2 靶点</b><br><span class="subnote">vLLM: GLM-5.3；SGLang: GLM-5.3（同架构 Kimi-K3.1/Qwen3-Next）</span></td>
+          <td>950 已有 Triton 实现（fla_npu.ops.triton.triton_core.causal_conv1d）</td>
+          <td class="iface">vllm_ascend.ops.triton.mamba.causal_conv1d.{fn, update}</td>
+          <td class="iface">sgl_kernel_npu.operators.mamba.causal_conv1d（回退 Triton）</td>
+          <td class="c"><span class="tag tag-adapt">950原生·待适配</span></td>
+          <td class="c"><span class="p1">P1</span></td>
+          <td>待 PK（对比 fla_npu Triton 与框架现有 sgl_kernel_npu / Triton 性能，择优接入）</td>
+        </tr>
+        <tr data-repo="FLA" data-bucket="repo_gap">
+          <td class="c idx">6</td>
           <td class="c repo-cell"><span class="repo-pill repo-fla">FLA</span></td>
           <td class="api">
             <div>fla.modules.norm.fused_norm_gate.rms_norm_gated</div>
@@ -294,7 +310,7 @@
           <td>反哺 fla_npu 算子仓补齐 Ascend C 实现</td>
         </tr>
         <tr class="sep" data-repo="FA" data-bucket="adapt">
-          <td class="c idx">6</td>
+          <td class="c idx">7</td>
           <td class="c repo-cell"><span class="repo-pill repo-fa">FA</span></td>
           <td class="api">
             <div>flash_attn.flash_attn_varlen_func (FA3)</div>
@@ -310,7 +326,7 @@
           <td>待适配（先与 FIA 完成 950 能力/性能摸底，再推进变长与 MLA Prefill 接入）</td>
         </tr>
         <tr data-repo="FA" data-bucket="adapt">
-          <td class="c idx">7</td>
+          <td class="c idx">8</td>
           <td class="c repo-cell"><span class="repo-pill repo-fa">FA</span></td>
           <td class="api">
             <div>flash_attn.cute.interface.flash_attn_varlen_func (FA4)</div>
@@ -326,7 +342,7 @@
           <td>待适配（两框架 FA4 均为 0 接入；重点验证 950 MXFP8 / ViT 收益）</td>
         </tr>
         <tr data-repo="FA" data-bucket="adapt">
-          <td class="c idx">8</td>
+          <td class="c idx">9</td>
           <td class="c repo-cell"><span class="repo-pill repo-fa">FA</span></td>
           <td class="api">
             <div>vllm_flash_attn.get_scheduler_metadata (+ with_kvcache)</div>
@@ -342,7 +358,7 @@
           <td>重点摸底项：常规推理默认 0 调用，优先做 FA3 vs FIA 950 能力 Gap 与性能 PK</td>
         </tr>
         <tr data-repo="FA" data-bucket="adapt">
-          <td class="c idx">9</td>
+          <td class="c idx">10</td>
           <td class="c repo-cell"><span class="repo-pill repo-fa">FA</span></td>
           <td class="api">
             <div>flash_attn.flash_attn_func</div>
@@ -358,7 +374,7 @@
           <td>待适配（随 FA3/FA4 变长与 ViT 专项一并评估接入）</td>
         </tr>
         <tr data-repo="FA" data-bucket="repo_gap">
-          <td class="c idx">10</td>
+          <td class="c idx">11</td>
           <td class="c repo-cell"><span class="repo-pill repo-fa">FA</span></td>
           <td class="api">
             <div>vllm_flash_attn.layers.rotary.apply_rotary_emb</div>
@@ -374,7 +390,7 @@
           <td>官方 CANN 算子已充分覆盖，无需三方仓替换</td>
         </tr>
         <tr class="sep" data-repo="FlashInfer" data-bucket="adapt">
-          <td class="c idx">11</td>
+          <td class="c idx">12</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.mla.trtllm_batch_decode_sparse_mla_dsv4 (+ trtllm_batch_decode_mla)</div>
@@ -390,7 +406,7 @@
           <td>待适配（已完成 950 镜像探查，待补 CANN 9.3 + ascend-catlass 环境后 PK 提单）</td>
         </tr>
         <tr class="row-done" data-repo="FlashInfer" data-bucket="done">
-          <td class="c idx">12</td>
+          <td class="c idx">13</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.recurrent_kda (+ packed_fused_kda_decode)</div>
@@ -406,7 +422,7 @@
           <td>已由 fla_npu.recurrent_kda 闭环（SGLang PR #61830 已提交）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="adapt">
-          <td class="c idx">13</td>
+          <td class="c idx">14</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.gemma_fused_add_rmsnorm</div>
@@ -422,7 +438,7 @@
           <td>待适配（950 单算子 PK 对比 torch_npu 拆分路径）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">14</td>
+          <td class="c idx">15</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.top_k_sampling_from_probs</div>
@@ -438,7 +454,7 @@
           <td>CANN 透传封装，无性能替换收益（仅保 API 兼容）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">15</td>
+          <td class="c idx">16</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.top_p_sampling_from_probs</div>
@@ -454,7 +470,7 @@
           <td>CANN 透传封装，无性能替换收益（仅保 API 兼容）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">16</td>
+          <td class="c idx">17</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.top_k_top_p_sampling_from_probs</div>
@@ -470,7 +486,7 @@
           <td>CANN 透传封装，无性能替换收益（仅保 API 兼容）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">17</td>
+          <td class="c idx">18</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.min_p_sampling_from_probs</div>
@@ -486,7 +502,7 @@
           <td>CANN 透传封装，无性能替换收益（仅保 API 兼容）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">18</td>
+          <td class="c idx">19</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.BatchPrefillWithRaggedKVCacheWrapper</div>
@@ -502,7 +518,7 @@
           <td>CANN FIA 透传，无性能替换收益（注意力性能以 FA-npu 专项推进）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">19</td>
+          <td class="c idx">20</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.BatchDecodeWithPagedKVCacheWrapper</div>
@@ -518,7 +534,7 @@
           <td>CANN FIA 透传，无性能替换收益</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">20</td>
+          <td class="c idx">21</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.BatchPrefillWithPagedKVCacheWrapper</div>
@@ -534,7 +550,7 @@
           <td>CANN FIA 透传，无性能替换收益</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">21</td>
+          <td class="c idx">22</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.mm_bf16</div>
@@ -550,7 +566,7 @@
           <td>CANN 透传封装，无性能替换收益</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="passthrough">
-          <td class="c idx">22</td>
+          <td class="c idx">23</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.gemma_rmsnorm</div>
@@ -566,7 +582,7 @@
           <td>CANN 透传封装，无性能替换收益</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">23</td>
+          <td class="c idx">24</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.comm.allreduce_fusion</div>
@@ -582,7 +598,7 @@
           <td>反哺算子仓最高频缺口（5/5 靶点全覆盖）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">24</td>
+          <td class="c idx">25</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.top_k_top_p_sampling_from_logits</div>
@@ -598,7 +614,7 @@
           <td>反哺算子仓补齐（或直接复用 CANN 融合采样）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">25</td>
+          <td class="c idx">26</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.mxfp8_quantize</div>
@@ -614,7 +630,7 @@
           <td>反哺算子仓（评估是否需自研融合量化超越 npu_dynamic_mx_quant）</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">26</td>
+          <td class="c idx">27</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.BatchMLAPagedAttentionWrapper</div>
@@ -630,7 +646,7 @@
           <td>反哺算子仓补齐通用 MLA Wrapper</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">27</td>
+          <td class="c idx">28</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.mm_mxfp8 (+ _cute_dsl_gemm_mxfp8_runner)</div>
@@ -646,7 +662,7 @@
           <td>反哺算子仓补齐 950 MXFP8 GEMM 原生核</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">28</td>
+          <td class="c idx">29</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.fused_add_rmsnorm_quant (+ rmsnorm_quant)</div>
@@ -662,7 +678,7 @@
           <td>反哺算子仓补齐 Norm+MXFP8 融合核</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">29</td>
+          <td class="c idx">30</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.decode/prefill.trtllm_* &amp; xqa_batch_decode (+ FP4Tensor)</div>
@@ -678,7 +694,7 @@
           <td>昇腾侧由 FA-npu / CANN FIA 承接，不照搬 TRT-LLM 接口</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">30</td>
+          <td class="c idx">31</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.concat_mla_kv_quant_fp8 / top_k_ragged_transform / decode_cp_a2a</div>
@@ -694,7 +710,7 @@
           <td>反哺算子仓按 Kimi-K3.1 瓶颈排期补齐</td>
         </tr>
         <tr data-repo="FlashInfer" data-bucket="repo_gap">
-          <td class="c idx">31</td>
+          <td class="c idx">32</td>
           <td class="c repo-cell"><span class="repo-pill repo-flashinfer">FlashInfer</span></td>
           <td class="api">
             <div>flashinfer.trtllm_fp4_block_scale_routed_moe</div>
@@ -793,7 +809,7 @@
 
   <div class="foot">
     <b>口径与治理原则说明：</b><br>
-    1. <b>严守需求拉动基线</b>：主表 31 项 100% 覆盖 <code>固定靶算子仓调用-vLLM/SGLang-20261214.xlsx</code> 中 FLA(23)、FA(16)、FlashInfer(31) 共 70 个 CUDA 侧实际调用符号（内部 C++/CuTe/Triton 子符号已合并至对应逻辑 API 并标注数量）。<br>
+    1. <b>严守需求拉动基线</b>：主表 32 项 100% 覆盖 <code>固定靶算子仓调用-vLLM/SGLang-20261214.xlsx</code> 中 FLA(23)+归口 FlashKDA(2)/causal-conv1d(6)、FA(16)、FlashInfer(31) 共 78 个 CUDA 侧实际调用符号（内部 C++/CuTe/Triton 子符号已合并至对应逻辑 API 并标注数量）。<br>
     2. <b>三向精准分流</b>：① <b>950 原生已就绪</b> → 进入「950 单算子 L2-Flush/ACLGraph PK → 整网精度/性能验证 → 框架社区标准 PR」闭环；② <b>仅 CANN 透传</b> → 底层仍调用 <code>torch_npu.*</code>，不做无收益套壳替换；③ <b>算子仓缺失</b> → 输出标准化需求清单反哺三方算子仓排期建设。<br>
     3. <b>P0/P1 定级原则</b>：P0 = 命中 5×Top 核心推理主干热点 + 950 原生已就绪（或 5/5 最高频仓缺口）+ 预期净加速明确或亟需定性；P1 = 次高频、ViT/演进路径或现有官方算子较强需二次评估项。
   </div>

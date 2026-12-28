@@ -43,12 +43,12 @@ CUDA_BASELINE_ROWS = [
     },
     {
         "repo": "FLA",
-        "cuda_api": "fla.ops.chunk_kda",
-        "raw_count": 9,
-        "raw_note": "含 chunk_kda_fwd / intra / cumsum / recompute_w_u / fwd_h / fwd_o_gk",
+        "cuda_api": "fla.ops.chunk_kda (+ FlashKDA.fwd)",
+        "raw_count": 11,
+        "raw_note": "含 fla chunk_kda 子核(9) + vllm-project/FlashKDA fwd/workspace(2，P0高频)",
         "cat": "KDA Prefill",
-        "targets_cnt": 1,
-        "targets": "SGLang: GLM-5.3（同架构 Kimi-K3.1）",
+        "targets_cnt": 2,
+        "targets": "vLLM: GLM-5.3/Kimi-K3.1；SGLang: GLM-5.3",
         "ascend_repo_status": "950 原生融合 Ascend C 已就绪（fla_npu.ops.ascendc.chunk_kda_fwd C=32）",
         "vllm_950": "已接 fla_npu.ops.ascendc.chunk_kda_fwd",
         "sglang_950": "原 Triton fused_kda_gate + 拆分核 → 已接 fla_npu",
@@ -85,6 +85,21 @@ CUDA_BASELINE_ROWS = [
         "bucket": "done",
         "prio": "P0",
         "progress": "随 chunk_kda_fwd (C=32) 融合消解，PR #61830 已闭环",
+    },
+    {
+        "repo": "FLA",
+        "cuda_api": "causal_conv1d.{causal_conv1d_fn, update} (归口自 causal-conv1d)",
+        "raw_count": 6,
+        "raw_note": "CUDA 独立 causal-conv1d 仓(6符号)，昇腾整合在 fla_npu/ops/triton/triton_core/causal_conv1d.py",
+        "cat": "因果一维卷积",
+        "targets_cnt": 2,
+        "targets": "vLLM: GLM-5.3；SGLang: GLM-5.3（同架构 Kimi-K3.1/Qwen3-Next）",
+        "ascend_repo_status": "950 已有 Triton 实现（fla_npu.ops.triton.triton_core.causal_conv1d）",
+        "vllm_950": "vllm_ascend.ops.triton.mamba.causal_conv1d.{fn, update}",
+        "sglang_950": "sgl_kernel_npu.operators.mamba.causal_conv1d（回退 Triton）",
+        "bucket": "adapt",
+        "prio": "P1",
+        "progress": "待 PK（对比 fla_npu Triton 与框架现有 sgl_kernel_npu / Triton 性能，择优接入）",
     },
     {
         "repo": "FLA",
@@ -560,11 +575,11 @@ def verify_totals():
         repo_bucket[(r["repo"], r["bucket"])] += 1
 
     assert raw_by_repo["FA"] == 16, raw_by_repo
-    assert raw_by_repo["FLA"] == 23, raw_by_repo
+    assert raw_by_repo["FLA"] == 31, raw_by_repo  # 23 fla + 2 FlashKDA + 6 causal-conv1d
     assert raw_by_repo["FlashInfer"] == 31, raw_by_repo
-    assert sum(raw_by_repo.values()) == 70
-    assert sum(logical_by_repo.values()) == 31
-    assert sum(by_bucket.values()) == 31
+    assert sum(raw_by_repo.values()) == 78
+    assert sum(logical_by_repo.values()) == 32
+    assert sum(by_bucket.values()) == 32
     return raw_by_repo, logical_by_repo, by_bucket, repo_bucket
 
 
@@ -760,8 +775,8 @@ def build_master_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> s
   <div class="kpi-bar">
     <div class="kpi red">
       <div class="k-lbl">CUDA 固定靶基线（三仓）</div>
-      <div class="k-val">31 项</div>
-      <div class="k-sub">原始 70 符号（FLA 5 · FA 5 · FI 21）</div>
+      <div class="k-val">32 项</div>
+      <div class="k-sub">原始 78 符号（FLA含归口 6 · FA 5 · FI 21）</div>
     </div>
     <div class="kpi red">
       <div class="k-lbl">950 原生可用（框架主战场）</div>
@@ -776,7 +791,7 @@ def build_master_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> s
     <div class="kpi">
       <div class="k-lbl">② 原生就绪·框架待适配</div>
       <div class="k-val">{by_bucket['adapt']} 项</div>
-      <div class="k-sub">FA3/4 ({repo_bucket[('FA','adapt')]}) + FI 稀疏MLA/Norm ({repo_bucket[('FlashInfer','adapt')]})</div>
+      <div class="k-sub">FLA({repo_bucket[('FLA','adapt')]}) + FA({repo_bucket[('FA','adapt')]}) + FI({repo_bucket[('FlashInfer','adapt')]})</div>
     </div>
     <div class="kpi">
       <div class="k-lbl">③ 仅 CANN 透传（非替代）</div>
@@ -794,8 +809,8 @@ def build_master_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> s
   <div class="toolbar">
     <div class="fgrp" id="repoFilters">
       <b>算子仓：</b>
-      <button class="btn active" data-val="ALL">全部 (31)</button>
-      <button class="btn" data-val="FLA">FLA ({logical_by_repo['FLA']}项 / {raw_by_repo['FLA']}符号)</button>
+      <button class="btn active" data-val="ALL">全部 (32)</button>
+      <button class="btn" data-val="FLA">FLA含归口 ({logical_by_repo['FLA']}项 / {raw_by_repo['FLA']}符号)</button>
       <button class="btn" data-val="FA">FA ({logical_by_repo['FA']}项 / {raw_by_repo['FA']}符号)</button>
       <button class="btn" data-val="FlashInfer">FlashInfer ({logical_by_repo['FlashInfer']}项 / {raw_by_repo['FlashInfer']}符号)</button>
     </div>
@@ -807,12 +822,12 @@ def build_master_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> s
       <button class="btn" data-val="passthrough">CANN透传 ({by_bucket['passthrough']})</button>
       <button class="btn" data-val="repo_gap">反哺算子仓 ({by_bucket['repo_gap']})</button>
     </div>
-    <div class="cnt-tip" id="cntTip">当前显示 31 / 31 项</div>
+    <div class="cnt-tip" id="cntTip">当前显示 32 / 32 项</div>
   </div>
 
   <div class="sec-h">
-    一、5×Top CUDA 固定靶三方算子全景核验总表（31 项逻辑 API = 70 个原始调用符号，零遗漏）
-    <span>按「FLA → FA → FlashInfer」与闭环状态排序</span>
+    一、5×Top CUDA 固定靶三方算子全景核验总表（32 项逻辑 API = 78 个原始调用符号，零遗漏）
+    <span>按「FLA(含FlashKDA/causal-conv1d归口) → FA → FlashInfer」排序</span>
   </div>
 
   <table id="mainTbl">
@@ -886,7 +901,7 @@ def build_master_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> s
 
   <div class="foot">
     <b>口径与治理原则说明：</b><br>
-    1. <b>严守需求拉动基线</b>：主表 31 项 100% 覆盖 <code>固定靶算子仓调用-vLLM/SGLang-20261214.xlsx</code> 中 FLA(23)、FA(16)、FlashInfer(31) 共 70 个 CUDA 侧实际调用符号（内部 C++/CuTe/Triton 子符号已合并至对应逻辑 API 并标注数量）。<br>
+    1. <b>严守需求拉动基线</b>：主表 32 项 100% 覆盖 <code>固定靶算子仓调用-vLLM/SGLang-20261214.xlsx</code> 中 FLA(23)+归口 FlashKDA(2)/causal-conv1d(6)、FA(16)、FlashInfer(31) 共 78 个 CUDA 侧实际调用符号（内部 C++/CuTe/Triton 子符号已合并至对应逻辑 API 并标注数量）。<br>
     2. <b>三向精准分流</b>：① <b>950 原生已就绪</b> → 进入「950 单算子 L2-Flush/ACLGraph PK → 整网精度/性能验证 → 框架社区标准 PR」闭环；② <b>仅 CANN 透传</b> → 底层仍调用 <code>torch_npu.*</code>，不做无收益套壳替换；③ <b>算子仓缺失</b> → 输出标准化需求清单反哺三方算子仓排期建设。<br>
     3. <b>P0/P1 定级原则</b>：P0 = 命中 5×Top 核心推理主干热点 + 950 原生已就绪（或 5/5 最高频仓缺口）+ 预期净加速明确或亟需定性；P1 = 次高频、ViT/演进路径或现有官方算子较强需二次评估项。
   </div>
@@ -991,8 +1006,8 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
   .tbl th.sub{{background:var(--red-d)}}
   .tbl th.c,.tbl td.c{{text-align:center}}
   .tbl td{{
-    border:1px solid var(--line);padding:3px 4.5px;font-size:8.9px;
-    color:var(--t2);line-height:1.23;vertical-align:middle;word-break:break-word;
+    border:1px solid var(--line);padding:2.3px 4.2px;font-size:8.5px;
+    color:var(--t2);line-height:1.19;vertical-align:middle;word-break:break-word;
   }}
   .tbl td.grp{{
     background:var(--red-soft);text-align:center;vertical-align:middle;padding:3.5px;
@@ -1078,17 +1093,17 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
       <!-- 顶部标题 -->
       <div class="hd">
         <h1>昇腾 950 三方算子接入推理框架：基于 CUDA 固定靶基线的排期规划与进展</h1>
-        <div class="meta">基线：5×Top 固定靶 CUDA 调用（70符号→31项API） ｜ 硬件：Ascend 950 ｜ 2026-12-28</div>
+        <div class="meta">基线：5×Top 固定靶 CUDA 调用（78符号→32项API） ｜ 硬件：Ascend 950 ｜ 2026-12-28</div>
       </div>
 
       <!-- 主体：左统一简表 + 右极简文字 -->
       <div class="main">
 
-        <!-- 左侧：基于 CUDA 固定靶基线的代表算子简表（FLA → FA → FlashInfer） -->
+        <!-- 左侧：基于 CUDA 固定靶基线的代表算子简表（FLA 5 → FA 4 → FlashInfer 5） -->
         <div class="left">
           <div class="tcap">
-            <span class="tt">三方仓 CUDA 固定靶高频算子对标与昇腾 950 接入进展（精选 12 项核心代表）</span>
-            <span class="tn">31项基线分流：原生就绪 <b>{native_ready_total}</b>（已闭环<b>{by_bucket['done']}</b>/待适配<b>{by_bucket['adapt']}</b>）· CANN透传 {by_bucket['passthrough']} · 反哺仓缺口 {by_bucket['repo_gap']}</span>
+            <span class="tt">三方仓 CUDA 固定靶高频算子对标与昇腾 950 接入进展（精选 14 项核心代表）</span>
+            <span class="tn">32项基线分流：原生就绪 <b>{native_ready_total}</b>（已闭环<b>{by_bucket['done']}</b>/待适配<b>{by_bucket['adapt']}</b>）· CANN透传 {by_bucket['passthrough']} · 反哺仓缺口 {by_bucket['repo_gap']}</span>
           </div>
 
           <table class="tbl">
@@ -1115,12 +1130,12 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
               </tr>
             </thead>
             <tbody>
-              <!-- 1. FLA (3) -->
+              <!-- 1. FLA (5) -->
               <tr class="hi">
-                <td class="grp" rowspan="3">
+                <td class="grp" rowspan="5">
                   <span class="gn">FLA</span>
                   <span class="gc">基线 {logical_by_repo['FLA']} 项</span>
-                  <span class="gs">原生就绪 4<br>仓缺口 1</span>
+                  <span class="gs">含FlashKDA/<br>conv1d归口<br>原生5 · 缺1</span>
                 </td>
                 <td class="api">fla.ops.fused_recurrent_kda<span class="map">→ fla_npu.recurrent_kda</span></td>
                 <td class="c">KDA<br>Decode</td>
@@ -1131,7 +1146,7 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
                 <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>1.48x–12.82x</b>，整网 <b>1.12x–1.75x</b></td>
               </tr>
               <tr class="hi">
-                <td class="api">fla.ops.chunk_kda<span class="map">→ fla_npu.chunk_kda_fwd (C=32)</span></td>
+                <td class="api">fla.ops.chunk_kda (+FlashKDA)<span class="map">→ fla_npu.chunk_kda_fwd (C=32)</span></td>
                 <td class="c">KDA<br>Prefill</td>
                 <td>GLM-5.3<br>Kimi-K3.1</td>
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.chunk_kda_fwd</span></td>
@@ -1139,14 +1154,32 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
                 <td class="c"><span class="p0">P0</span></td>
                 <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>3.00x–7.16x</b>，整网 <b>1.18x–1.53x</b></td>
               </tr>
+              <tr>
+                <td class="api">kda_recoverssm_commit_compact<span class="map">→ fla_npu MTP融合核(延伸P0)</span></td>
+                <td class="c">KDA<br>MTP回滚</td>
+                <td>GLM-5.3<br>Kimi-K3.1</td>
+                <td class="iface"><span class="fn">triton.kda.recoverssm</span> + <span class="fn">kda_state_{{gather,scatter}}</span></td>
+                <td class="iface"><span class="fn">relayed_commit_state_slots</span> + <span class="fn">kda_target_verify</span></td>
+                <td class="c"><span class="p0">P0</span></td>
+                <td class="prog-wait">待适配（替换两框架拆分回滚路径）</td>
+              </tr>
+              <tr>
+                <td class="api">causal_conv1d_fn / update<span class="map">→ 归口fla_npu Triton (原conv1d仓)</span></td>
+                <td class="c">因果<br>卷积</td>
+                <td>GLM-5.3<br>Kimi-K3.1</td>
+                <td class="iface"><span class="fn">vllm_ascend...triton.causal_conv1d</span></td>
+                <td class="iface"><span class="fn">sgl_kernel_npu.mamba.causal_conv1d</span></td>
+                <td class="c"><span class="p1">P1</span></td>
+                <td class="prog-wait">待 PK（对比框架现有 Triton / sgl_kernel_npu）</td>
+              </tr>
               <tr class="muted">
                 <td class="api">fla.modules.norm.rms_norm_gated<span class="map">→ fla_npu 尚未实现</span></td>
                 <td class="c">门控<br>Norm</td>
                 <td>Kimi-K3.1</td>
                 <td class="iface">框架内 Triton / PyTorch 回退</td>
                 <td class="iface"><span class="fn">sglang.kernels...layernorm_gated</span> (Triton)</td>
-                <td class="c"><span class="p1">P1</span></td>
-                <td class="prog-gap">反哺 fla_npu 补齐</td>
+                <td class="c"><span class="p1">P1缺</span></td>
+                <td class="prog-gap">反哺 fla_npu 补齐 Ascend C</td>
               </tr>
 
               <!-- 2. FA (4) -->
@@ -1247,7 +1280,7 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
           </table>
 
           <div class="foot-note">
-            <b>口径说明：</b>左表严格以 5×Top CUDA 固定靶（70 符号→31 项 API）为基线，完整明细见《固定靶 CUDA 基线三方算子全景总表》。昇腾仓延伸高价值原生核（<code>kda_recoverssm</code>、<code>glm_v5.quant_sparse_flash_attention</code> 等 4 项）同步纳入总表附录统筹推进。
+            <b>口径说明：</b>左表以 5×Top CUDA 固定靶（78 符号→32 项 API，含归口至 <code>fla_npu</code> 的 <code>FlashKDA</code> / <code>causal-conv1d</code>）为基线，完整明细及 Qwen GDN / GLM 稀疏全注意等延伸项见《固定靶 CUDA 基线三方算子全景总表》。
           </div>
         </div>
 
@@ -1257,7 +1290,7 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
           <div class="sec">
             <div class="sec-t">一、整体规划概述</div>
             <ul class="plist">
-              <li><span class="no">1.</span><b>以 CUDA 固定靶为目标基线：</b>锚定 5×Top 模型在 CUDA 侧调用的 31 项三方算子（70 符号），逐一查证昇腾 950 仓现状与两框架同点位实现，按<b>“框架接入 / 透传剔除 / 缺口反哺”</b>三向精准分流。</li>
+              <li><span class="no">1.</span><b>以 CUDA 固定靶为目标基线：</b>锚定 5×Top 模型在 CUDA 侧调用的 32 项三方算子（78 符号），逐一查证昇腾 950 仓现状与两框架同点位实现，按<b>“框架接入 / 透传剔除 / 缺口反哺”</b>三向精准分流。</li>
               <li><span class="no">2.</span><b>证据驱动的端到端闭环：</b>对 950 原生就绪算子先做单算子精度与性能 PK，确认净加速比后开展整网精度与性能验证，达标后按框架社区标准提交适配 PR。</li>
               <li><span class="no">3.</span><b>双闭环节奏控制：</b>框架侧坚持“一算子一 PR、先 Opt-in 后切默认”；算子仓缺失的高频项形成需求清单反向推动三方仓补齐。</li>
             </ul>
@@ -1269,7 +1302,7 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
             <div class="sec-t">二、当前关键进展</div>
             <ul class="plist">
               <li><span class="no">1.</span><b>完成 SGLang 基于 fla_npu 的 KDA 算子适配介入：</b>完成 <code>recurrent_kda</code> 与 <code>chunk_kda_fwd (C=32)</code> 接入与闭环测试，提交 <span class="hi">PR #61830（Ready）</span>；单算子加速 <span class="hi">1.48x–12.82x</span> / <span class="hi">3.00x–7.16x</span>，34 层整网加速 <span class="hi">1.12x–1.75x</span>（KL 对齐、ACLGraph 零误差、HBM 零增量）。</li>
-              <li><span class="no">2.</span><b>基线总表与 Agent 开发环境成型：</b>完成 5×Top CUDA 基线 31 项全景总表摸底，并建成符合两框架社区测试集成标准的 Agent 开发环境（<code>ops-ada2-framework</code>）及可视化看板。</li>
+              <li><span class="no">2.</span><b>基线总表与 Agent 开发环境成型：</b>完成 5×Top CUDA 基线 32 项全景总表摸底，并建成符合两框架社区测试集成标准的 Agent 开发环境（<code>ops-ada2-framework</code>）及可视化看板。</li>
             </ul>
           </div>
 

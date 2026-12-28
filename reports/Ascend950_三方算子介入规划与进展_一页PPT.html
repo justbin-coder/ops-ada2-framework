@@ -63,8 +63,8 @@
   .tbl th.sub{background:var(--red-d)}
   .tbl th.c,.tbl td.c{text-align:center}
   .tbl td{
-    border:1px solid var(--line);padding:3px 4.5px;font-size:8.9px;
-    color:var(--t2);line-height:1.23;vertical-align:middle;word-break:break-word;
+    border:1px solid var(--line);padding:2.3px 4.2px;font-size:8.5px;
+    color:var(--t2);line-height:1.19;vertical-align:middle;word-break:break-word;
   }
   .tbl td.grp{
     background:var(--red-soft);text-align:center;vertical-align:middle;padding:3.5px;
@@ -150,17 +150,17 @@
       <!-- 顶部标题 -->
       <div class="hd">
         <h1>昇腾 950 三方算子接入推理框架：基于 CUDA 固定靶基线的排期规划与进展</h1>
-        <div class="meta">基线：5×Top 固定靶 CUDA 调用（70符号→31项API） ｜ 硬件：Ascend 950 ｜ 2026-12-28</div>
+        <div class="meta">基线：5×Top 固定靶 CUDA 调用（78符号→32项API） ｜ 硬件：Ascend 950 ｜ 2026-12-28</div>
       </div>
 
       <!-- 主体：左统一简表 + 右极简文字 -->
       <div class="main">
 
-        <!-- 左侧：基于 CUDA 固定靶基线的代表算子简表（FLA → FA → FlashInfer） -->
+        <!-- 左侧：基于 CUDA 固定靶基线的代表算子简表（FLA 5 → FA 4 → FlashInfer 5） -->
         <div class="left">
           <div class="tcap">
-            <span class="tt">三方仓 CUDA 固定靶高频算子对标与昇腾 950 接入进展（精选 12 项核心代表）</span>
-            <span class="tn">31项基线分流：原生就绪 <b>11</b>（已闭环<b>5</b>/待适配<b>6</b>）· CANN透传 9 · 反哺仓缺口 11</span>
+            <span class="tt">三方仓 CUDA 固定靶高频算子对标与昇腾 950 接入进展（精选 14 项核心代表）</span>
+            <span class="tn">32项基线分流：原生就绪 <b>12</b>（已闭环<b>5</b>/待适配<b>7</b>）· CANN透传 9 · 反哺仓缺口 11</span>
           </div>
 
           <table class="tbl">
@@ -187,12 +187,12 @@
               </tr>
             </thead>
             <tbody>
-              <!-- 1. FLA (3) -->
+              <!-- 1. FLA (5) -->
               <tr class="hi">
-                <td class="grp" rowspan="3">
+                <td class="grp" rowspan="5">
                   <span class="gn">FLA</span>
-                  <span class="gc">基线 5 项</span>
-                  <span class="gs">原生就绪 4<br>仓缺口 1</span>
+                  <span class="gc">基线 6 项</span>
+                  <span class="gs">含FlashKDA/<br>conv1d归口<br>原生5 · 缺1</span>
                 </td>
                 <td class="api">fla.ops.fused_recurrent_kda<span class="map">→ fla_npu.recurrent_kda</span></td>
                 <td class="c">KDA<br>Decode</td>
@@ -203,7 +203,7 @@
                 <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>1.48x–12.82x</b>，整网 <b>1.12x–1.75x</b></td>
               </tr>
               <tr class="hi">
-                <td class="api">fla.ops.chunk_kda<span class="map">→ fla_npu.chunk_kda_fwd (C=32)</span></td>
+                <td class="api">fla.ops.chunk_kda (+FlashKDA)<span class="map">→ fla_npu.chunk_kda_fwd (C=32)</span></td>
                 <td class="c">KDA<br>Prefill</td>
                 <td>GLM-5.3<br>Kimi-K3.1</td>
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.chunk_kda_fwd</span></td>
@@ -211,14 +211,32 @@
                 <td class="c"><span class="p0">P0</span></td>
                 <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>3.00x–7.16x</b>，整网 <b>1.18x–1.53x</b></td>
               </tr>
+              <tr>
+                <td class="api">kda_recoverssm_commit_compact<span class="map">→ fla_npu MTP融合核(延伸P0)</span></td>
+                <td class="c">KDA<br>MTP回滚</td>
+                <td>GLM-5.3<br>Kimi-K3.1</td>
+                <td class="iface"><span class="fn">triton.kda.recoverssm</span> + <span class="fn">kda_state_{gather,scatter}</span></td>
+                <td class="iface"><span class="fn">relayed_commit_state_slots</span> + <span class="fn">kda_target_verify</span></td>
+                <td class="c"><span class="p0">P0</span></td>
+                <td class="prog-wait">待适配（替换两框架拆分回滚路径）</td>
+              </tr>
+              <tr>
+                <td class="api">causal_conv1d_fn / update<span class="map">→ 归口fla_npu Triton (原conv1d仓)</span></td>
+                <td class="c">因果<br>卷积</td>
+                <td>GLM-5.3<br>Kimi-K3.1</td>
+                <td class="iface"><span class="fn">vllm_ascend...triton.causal_conv1d</span></td>
+                <td class="iface"><span class="fn">sgl_kernel_npu.mamba.causal_conv1d</span></td>
+                <td class="c"><span class="p1">P1</span></td>
+                <td class="prog-wait">待 PK（对比框架现有 Triton / sgl_kernel_npu）</td>
+              </tr>
               <tr class="muted">
                 <td class="api">fla.modules.norm.rms_norm_gated<span class="map">→ fla_npu 尚未实现</span></td>
                 <td class="c">门控<br>Norm</td>
                 <td>Kimi-K3.1</td>
                 <td class="iface">框架内 Triton / PyTorch 回退</td>
                 <td class="iface"><span class="fn">sglang.kernels...layernorm_gated</span> (Triton)</td>
-                <td class="c"><span class="p1">P1</span></td>
-                <td class="prog-gap">反哺 fla_npu 补齐</td>
+                <td class="c"><span class="p1">P1缺</span></td>
+                <td class="prog-gap">反哺 fla_npu 补齐 Ascend C</td>
               </tr>
 
               <!-- 2. FA (4) -->
@@ -319,7 +337,7 @@
           </table>
 
           <div class="foot-note">
-            <b>口径说明：</b>左表严格以 5×Top CUDA 固定靶（70 符号→31 项 API）为基线，完整明细见《固定靶 CUDA 基线三方算子全景总表》。昇腾仓延伸高价值原生核（<code>kda_recoverssm</code>、<code>glm_v5.quant_sparse_flash_attention</code> 等 4 项）同步纳入总表附录统筹推进。
+            <b>口径说明：</b>左表以 5×Top CUDA 固定靶（78 符号→32 项 API，含归口至 <code>fla_npu</code> 的 <code>FlashKDA</code> / <code>causal-conv1d</code>）为基线，完整明细及 Qwen GDN / GLM 稀疏全注意等延伸项见《固定靶 CUDA 基线三方算子全景总表》。
           </div>
         </div>
 
@@ -329,7 +347,7 @@
           <div class="sec">
             <div class="sec-t">一、整体规划概述</div>
             <ul class="plist">
-              <li><span class="no">1.</span><b>以 CUDA 固定靶为目标基线：</b>锚定 5×Top 模型在 CUDA 侧调用的 31 项三方算子（70 符号），逐一查证昇腾 950 仓现状与两框架同点位实现，按<b>“框架接入 / 透传剔除 / 缺口反哺”</b>三向精准分流。</li>
+              <li><span class="no">1.</span><b>以 CUDA 固定靶为目标基线：</b>锚定 5×Top 模型在 CUDA 侧调用的 32 项三方算子（78 符号），逐一查证昇腾 950 仓现状与两框架同点位实现，按<b>“框架接入 / 透传剔除 / 缺口反哺”</b>三向精准分流。</li>
               <li><span class="no">2.</span><b>证据驱动的端到端闭环：</b>对 950 原生就绪算子先做单算子精度与性能 PK，确认净加速比后开展整网精度与性能验证，达标后按框架社区标准提交适配 PR。</li>
               <li><span class="no">3.</span><b>双闭环节奏控制：</b>框架侧坚持“一算子一 PR、先 Opt-in 后切默认”；算子仓缺失的高频项形成需求清单反向推动三方仓补齐。</li>
             </ul>
@@ -341,7 +359,7 @@
             <div class="sec-t">二、当前关键进展</div>
             <ul class="plist">
               <li><span class="no">1.</span><b>完成 SGLang 基于 fla_npu 的 KDA 算子适配介入：</b>完成 <code>recurrent_kda</code> 与 <code>chunk_kda_fwd (C=32)</code> 接入与闭环测试，提交 <span class="hi">PR #61830（Ready）</span>；单算子加速 <span class="hi">1.48x–12.82x</span> / <span class="hi">3.00x–7.16x</span>，34 层整网加速 <span class="hi">1.12x–1.75x</span>（KL 对齐、ACLGraph 零误差、HBM 零增量）。</li>
-              <li><span class="no">2.</span><b>基线总表与 Agent 开发环境成型：</b>完成 5×Top CUDA 基线 31 项全景总表摸底，并建成符合两框架社区测试集成标准的 Agent 开发环境（<code>ops-ada2-framework</code>）及可视化看板。</li>
+              <li><span class="no">2.</span><b>基线总表与 Agent 开发环境成型：</b>完成 5×Top CUDA 基线 32 项全景总表摸底，并建成符合两框架社区测试集成标准的 Agent 开发环境（<code>ops-ada2-framework</code>）及可视化看板。</li>
             </ul>
           </div>
 
