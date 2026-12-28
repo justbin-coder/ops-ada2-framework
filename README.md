@@ -53,7 +53,7 @@ cp specs/sglang_fla_npu_kda.yaml specs/<framework>_<repo>_<op>.yaml
 
 ## 核心全景与标杆产出
 
-- **极简交互式总览页**：[`reports/Ascend950_算子全景与调用Gap排期总览.html`](reports/Ascend950_算子全景与调用Gap排期总览.html)
-- **完整全景表**：[`reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.md`](reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.md) ｜ [CSV 版](reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.csv)
+- **华为红简约版全局适配介入总览**：[`reports/Ascend950_三方算子全局适配介入总览.html`](reports/Ascend950_三方算子全局适配介入总览.html)
+- **逐 API 明细交互总览**：[`reports/Ascend950_算子全景与调用Gap排期总览.html`](reports/Ascend950_算子全景与调用Gap排期总览.html) ｜ [MD 版](reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.md) ｜ [CSV 版](reports/Ascend950_三方算子仓全景API与框架调用Gap总览表.csv)
 - **团队工作流设计**：[`docs/团队级算子介入框架Agent工作流方案.md`](docs/团队级算子介入框架Agent工作流方案.md)
 - **标杆 PR**：[`sgl-project/sglang#61830`](https://github.com/sgl-project/sglang/pull/61830)（任务单：[`specs/sglang_fla_npu_kda.yaml`](specs/sglang_fla_npu_kda.yaml)）
