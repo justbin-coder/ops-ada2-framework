@@ -1054,27 +1054,27 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
     font-size:8.2px;color:var(--t2);background:#F3F4F6;padding:0 3px;border-radius:2px;
   }}
 
-  /* ═══ 右侧：极简无卡片 1、2、3 分节 ═══ */
+  /* ═══ 右侧：极简大字 2 节核心汇报区 ═══ */
   .right{{
-    display:flex;flex-direction:column;justify-content:space-between;
-    border-left:1px solid var(--line);padding-left:14px;min-height:0;
+    display:flex;flex-direction:column;justify-content:center;gap:22px;
+    border-left:1.5px solid var(--line);padding-left:18px;min-height:0;
   }}
   .sec{{display:flex;flex-direction:column}}
   .sec-t{{
-    font-size:12.5px;font-weight:700;color:var(--red);
-    padding-bottom:3.5px;margin-bottom:6.5px;border-bottom:2px solid var(--red);
+    font-size:15.5px;font-weight:700;color:var(--red);
+    padding-bottom:6px;margin-bottom:12px;border-bottom:2px solid var(--red);
   }}
   .sec.dark .sec-t{{color:var(--t1);border-bottom-color:var(--t1)}}
 
-  .plist{{list-style:none;display:flex;flex-direction:column;gap:6.5px}}
-  .plist li{{font-size:10.8px;color:var(--t2);line-height:1.5}}
-  .plist li .no{{color:var(--red);font-weight:700;margin-right:3px}}
+  .plist{{list-style:none;display:flex;flex-direction:column;gap:13px}}
+  .plist li{{font-size:13.2px;color:var(--t2);line-height:1.6}}
+  .plist li .no{{color:var(--red);font-weight:700;margin-right:4px}}
   .sec.dark .plist li .no{{color:var(--t1)}}
   .plist li b{{color:var(--t1)}}
   .plist li .hi{{color:var(--red);font-weight:700}}
   .plist li code{{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:9.5px;color:var(--t1);background:#F3F4F6;padding:0 2.5px;border-radius:2px;
+    font-size:11.5px;color:var(--t1);background:#F3F4F6;padding:0 3px;border-radius:2px;
   }}
   .divider{{height:1px;background:var(--line-l);margin:2px 0}}
 
@@ -1284,36 +1284,27 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
           </div>
         </div>
 
-        <!-- 右侧：极简无卡片 1、2、3 汇报区 -->
+        <!-- 右侧：极简大字 2 节核心汇报区 -->
         <div class="right">
 
           <div class="sec">
-            <div class="sec-t">一、整体规划概述</div>
+            <div class="sec-t">一、关键进展总结</div>
             <ul class="plist">
-              <li><span class="no">1.</span><b>以 CUDA 固定靶为目标基线：</b>锚定 5×Top 模型在 CUDA 侧调用的 32 项三方算子（78 符号），逐一查证昇腾 950 仓现状与两框架同点位实现，按<b>“框架接入 / 透传剔除 / 缺口反哺”</b>三向精准分流。</li>
-              <li><span class="no">2.</span><b>证据驱动的端到端闭环：</b>对 950 原生就绪算子先做单算子精度与性能 PK，确认净加速比后开展整网精度与性能验证，达标后按框架社区标准提交适配 PR。</li>
-              <li><span class="no">3.</span><b>双闭环节奏控制：</b>框架侧坚持“一算子一 PR、先 Opt-in 后切默认”；算子仓缺失的高频项形成需求清单反向推动三方仓补齐。</li>
-            </ul>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="sec">
-            <div class="sec-t">二、当前关键进展</div>
-            <ul class="plist">
-              <li><span class="no">1.</span><b>完成 SGLang 基于 fla_npu 的 KDA 算子适配介入：</b>完成 <code>recurrent_kda</code> 与 <code>chunk_kda_fwd (C=32)</code> 接入与闭环测试，提交 <span class="hi">PR #61830（Ready）</span>；单算子加速 <span class="hi">1.48x–12.82x</span> / <span class="hi">3.00x–7.16x</span>，34 层整网加速 <span class="hi">1.12x–1.75x</span>（KL 对齐、ACLGraph 零误差、HBM 零增量）。</li>
-              <li><span class="no">2.</span><b>基线总表与 Agent 开发环境成型：</b>完成 5×Top CUDA 基线 32 项全景总表摸底，并建成符合两框架社区测试集成标准的 Agent 开发环境（<code>ops-ada2-framework</code>）及可视化看板。</li>
+              <li><span class="no">1.</span><b>摸清目标基线：</b>锚定 5×Top CUDA 固定靶（32 项 API）完成分流——950 原生可用 <span class="hi">12 项</span>（已闭环 5 / 待适配 7）、透传剔除 9 项、反哺仓缺口 11 项。</li>
+              <li><span class="no">2.</span><b>跑通首个标杆 PR：</b>完成 SGLang 基于 <code>fla_npu</code> 的 KDA 接入并提交 <span class="hi">PR #61830（Ready）</span>；单算子加速 <span class="hi">1.48x–12.82x</span>，34 层整网加速 <span class="hi">1.12x–1.75x</span>。</li>
+              <li><span class="no">3.</span><b>建成复用基线：</b>沉淀合规 Agent 适配环境与进度看板，支撑团队规模化接入。</li>
             </ul>
           </div>
 
           <div class="divider"></div>
 
           <div class="sec dark">
-            <div class="sec-t">三、下一步工作</div>
+            <div class="sec-t">二、下一步策略与重点工作</div>
             <ul class="plist">
-              <li><span class="no">1.</span><b>跟进已提交 PR 合入：</b>推动 SGLang 社区完成 PR #61830 CI 评审合入，并在完整权重就绪后切换默认后端。</li>
-              <li><span class="no">2.</span><b>重点攻关 FA 框架集成：</b>在 950 完成 FA3 vs CANN FIA 能力/性能摸底（破解默认 0 调用现状），推进 <code>flash_attn_varlen_func</code> 与 FA4 优势场景接入两框架。</li>
-              <li><span class="no">3.</span><b>滚动推进原生适配与仓缺口反哺：</b>按清单逐一 PK 并提单 DSV4.1 稀疏 MLA、KDA MTP 等 950 原生高价值算子，同时将 <code>allreduce_fusion</code> / <code>mxfp8_quantize</code> 等缺口反哺三方仓。</li>
+              <li><span class="no">1.</span><b>推进策略：</b>坚持<b>先 950 单算子 PK → 再整网验证 → 一算子一 PR</b>；只替有净加速的原生核，缺失高频项直接反哺算子仓。</li>
+              <li><span class="no">2.</span><b>推动首单合入：</b>跟进 PR #61830 社区评审合入，并在完整权重就绪后切默认。</li>
+              <li><span class="no">3.</span><b>重点攻关 FA 集成：</b>摸底 <b>FA3 vs CANN FIA</b> 能力与性能 Gap（破解默认 0 调用），推进 <code>varlen_func</code> 与 FA4 优势场景集成。</li>
+              <li><span class="no">4.</span><b>适配与反哺并行：</b>逐一 PK 提单 <b>KDA MTP、DSV4.1 稀疏 MLA</b>；将 <code>allreduce_fusion</code> / <code>mxfp8_quantize</code> 等缺口反哺三方仓。</li>
             </ul>
           </div>
 
