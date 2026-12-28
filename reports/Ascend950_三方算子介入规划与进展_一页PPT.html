@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>昇腾 950 三方算子仓介入推理框架：规划与进展（一页汇报 PPT）</title>
+<style>
+  :root{
+    --red:#C00000; --red-d:#8E0A0A; --red-soft:#FBF2F2; --red-mid:#E8C4C4;
+    --t1:#111827; --t2:#3F4654; --t3:#6B7280; --t4:#9AA1AC;
+    --line:#D5D9DF; --line-l:#E8EBEF; --fill:#F4F5F7;
+    --stage:#ECEEF2; --paper:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB",sans-serif;
+    background:var(--stage);color:var(--t1);-webkit-font-smoothing:antialiased;
+  }
+  .stage{
+    width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:12px 16px;
+  }
+  .deck{
+    width:1280px;height:720px;position:relative;transform-origin:center center;
+    background:var(--paper);box-shadow:0 12px 36px rgba(17,24,39,.11);overflow:hidden;
+  }
+  .slide{
+    position:absolute;inset:0;width:1280px;height:720px;background:var(--paper);
+    display:flex;flex-direction:column;padding:24px 30px 20px;
+  }
+  b{font-weight:700;color:var(--t1)}
+  .r{color:var(--red);font-weight:700}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:10px;color:var(--t1);background:#F3F4F6;padding:1px 3px;border-radius:2px;
+  }
+
+  /* 顶部标题栏 */
+  .hd{
+    flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2px solid var(--red);padding-bottom:9px;margin-bottom:14px;
+  }
+  .hd h1{font-size:21px;font-weight:700;color:var(--red);line-height:1.25}
+  .hd .meta{font-size:11px;color:var(--t3);text-align:right;line-height:1.4}
+  .hd .meta b{color:var(--t2)}
+
+  /* 主体左右分栏：左表右文 */
+  .main{
+    flex:1;min-height:0;
+    display:grid;grid-template-columns:1.96fr 1fr;gap:18px;
+  }
+
+  /* ═══ 左侧：极简关键算子表格 ═══ */
+  .left{display:flex;flex-direction:column;min-height:0}
+  .tcap{
+    flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;
+    font-size:13px;font-weight:700;color:var(--red);
+    padding-bottom:5px;margin-bottom:7px;border-bottom:1.5px solid var(--red);
+  }
+  .tcap .sub{font-size:10.5px;font-weight:400;color:var(--t3)}
+
+  .tbl{width:100%;border-collapse:collapse;table-layout:fixed;flex:1}
+  .tbl th{
+    background:var(--red);color:#fff;font-size:10.5px;font-weight:700;
+    padding:6px 6px;text-align:left;line-height:1.25;border:1px solid var(--red);
+  }
+  .tbl th.sub{background:var(--red-d)}
+  .tbl th.c,.tbl td.c{text-align:center}
+  .tbl td{
+    border:1px solid var(--line);padding:5.5px 6px;font-size:10.5px;
+    color:var(--t2);line-height:1.36;vertical-align:middle;
+  }
+  .tbl td.grp{
+    background:var(--red-soft);font-weight:700;color:var(--red);
+    font-size:11px;line-height:1.3;text-align:center;
+  }
+  .tbl td.grp .gn{display:block;font-size:9.5px;font-weight:400;color:var(--t3);margin-top:3px}
+  .tbl td.api{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;color:var(--t1);font-weight:600;word-break:break-word}
+  .tbl td.api .m{display:block;font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:9.5px;font-weight:400;color:var(--t3);margin-top:1px}
+  .tbl tr.sep td{border-top:1.8px solid var(--t2)}
+  .tbl tr.hi td{background:#FFF8F8}
+  .tbl tr.hi td.grp{background:var(--red-soft)}
+
+  /* 调用现状三分类微标（克制红/灰双色系） */
+  .src{display:inline-block;padding:1px 4px;font-size:9.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+  .s-3p{background:var(--red-soft);color:var(--red);border:1px solid var(--red-mid)}
+  .s-new{background:var(--red);color:#fff}
+  .s-fw{background:var(--fill);color:var(--t1);border:1px solid var(--line)}
+  .s-off{background:#fff;color:var(--t3);border:1px solid var(--line)}
+  .sd{display:block;font-size:9.5px;color:var(--t3);margin-top:1px;line-height:1.25}
+
+  /* 优先级 */
+  .p0{color:var(--red);font-weight:700;font-size:10.5px}
+  .p1{color:var(--t2);font-weight:700;font-size:10.5px}
+  .pb{display:block;font-size:9px;color:var(--t3);font-weight:400}
+
+  /* 状态圆点（沿用参考文件语言） */
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:4px;flex-shrink:0}
+  .dot.full{background:var(--red)}
+  .dot.plus{background:#fff;border:2px solid var(--red)}
+  .dot.blk{background:var(--red-d)}
+  .dot.none{background:#D5D9DF}
+  .st-t{font-size:10px;font-weight:700;color:var(--t1)}
+  .st-t.red{color:var(--red)}
+  .st-t.muted{color:var(--t3);font-weight:400}
+
+  .legend{
+    flex-shrink:0;margin-top:7px;display:flex;justify-content:space-between;align-items:center;
+    font-size:10px;color:var(--t3);gap:10px;
+  }
+  .legend .lg{display:flex;gap:12px;align-items:center}
+
+  /* ═══ 右侧：规划概述 / 关键进展 / 下一步 ═══ */
+  .right{display:flex;flex-direction:column;gap:11px;min-height:0}
+  .card{
+    border:1px solid var(--line);border-top:3px solid var(--red);
+    background:#fff;padding:11px 13px 10px;display:flex;flex-direction:column;
+  }
+  .card.soft{background:var(--red-soft);border-color:var(--red-mid);border-top:3px solid var(--red)}
+  .card.dark{border-top-color:var(--t1)}
+  .card.grow{flex:1}
+  .chd{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid var(--line-l);
+  }
+  .card.soft .chd{border-bottom-color:var(--red-mid)}
+  .chd h2{font-size:13px;font-weight:700;color:var(--red)}
+  .card.dark .chd h2{color:var(--t1)}
+  .chd .tag{font-size:10px;color:var(--t3)}
+
+  /* 漏斗数字条 */
+  .funnel{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;
+  }
+  .fn{background:var(--fill);padding:5px 4px;text-align:center;border-bottom:2px solid var(--line)}
+  .fn.hi{background:var(--red-soft);border-bottom-color:var(--red)}
+  .fn .fv{font-size:15px;font-weight:700;color:var(--t1);line-height:1.15}
+  .fn.hi .fv{color:var(--red)}
+  .fn .fl{font-size:9.5px;color:var(--t3);margin-top:2px}
+
+  .ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .ul li{
+    position:relative;padding-left:11px;font-size:11px;color:var(--t2);line-height:1.48;
+  }
+  .ul li::before{
+    content:"";position:absolute;left:0;top:6px;width:5px;height:5px;
+    background:var(--red);border-radius:50%;
+  }
+  .card.dark .ul li::before{background:var(--t1)}
+  .ul li b{color:var(--t1)}
+
+  /* 底部极简总结红条 */
+  .sumbar{
+    flex-shrink:0;margin-top:10px;background:var(--red);color:#fff;
+    padding:7px 14px;display:flex;align-items:center;gap:14px;font-size:11px;
+  }
+  .sumbar .sk{font-weight:700;padding-right:14px;border-right:1px solid rgba(255,255,255,.45);white-space:nowrap}
+  .sumbar .sv{line-height:1.42;opacity:.97}
+  .sumbar .sv b{color:#fff}
+
+  @page{size:1280px 720px;margin:0}
+  @media print{
+    body,.stage{background:#fff;padding:0;width:1280px;height:720px}
+    .deck{box-shadow:none;transform:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="deck" id="deck">
+    <div class="slide">
+
+      <!-- 顶部标题 -->
+      <div class="hd">
+        <h1>昇腾 950 三方算子仓接入推理框架：关键算子排期与进展</h1>
+        <div class="meta">
+          <b>硬件：</b>Ascend 950 (<code>arch35</code>) ｜ <b>框架：</b>vLLM-Ascend · SGLang<br/>
+          <b>口径：</b>全仓 152 项（950 支持 130）→ 有效推理池 63 项 → <b>精选 11 关键靶点</b> ｜ 2026-12-28
+        </div>
+      </div>
+
+      <!-- 主体：左表 + 右三段汇报 -->
+      <div class="main">
+
+        <!-- 左侧：极简表格 -->
+        <div class="left">
+          <div class="tcap">
+            <span>关键三方算子调用现状、Gap 与介入进展（每行 1 核心 API）</span>
+            <span class="sub">选取策略：命中 5 Top / 主流热点模型 × 纯自研非透传 × 存在框架调用 Gap</span>
+          </div>
+
+          <table class="tbl">
+            <colgroup>
+              <col style="width:66px">
+              <col style="width:176px">
+              <col style="width:68px">
+              <col style="width:94px">
+              <col style="width:98px">
+              <col style="width:118px">
+              <col style="width:52px">
+              <col style="width:auto">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="c">算子仓</th>
+                <th>关键算子 API</th>
+                <th class="c">类别</th>
+                <th>vLLM-Ascend</th>
+                <th>SGLang</th>
+                <th>调用 GAP</th>
+                <th class="c sub">优先级</th>
+                <th class="sub">当前进展</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- fla_npu (4) -->
+              <tr class="hi">
+                <td class="grp" rowspan="4">fla_npu<span class="gn">950: 43项<br>有效池 21</span></td>
+                <td class="api">recurrent_kda<span class="m">GLM-5.3 / Kimi-K3.1</span></td>
+                <td class="c">KDA Decode</td>
+                <td><span class="src s-3p">三方仓</span><span class="sd">fla_npu 已接</span></td>
+                <td><span class="src s-new">本次接入</span><span class="sd">原框架 Triton</span></td>
+                <td>SGLang 原缺 Ascend C Decode</td>
+                <td class="c"><span class="p0">P0</span><span class="pb">Batch 1</span></td>
+                <td><span class="dot full"></span><span class="st-t red">PR #61830 Ready</span><span class="sd">1.48x–12.82x · 34层验证</span></td>
+              </tr>
+              <tr class="hi">
+                <td class="api">chunk_kda_fwd (C=32)<span class="m">GLM-5.3 / Kimi-K3.1</span></td>
+                <td class="c">KDA Prefill</td>
+                <td><span class="src s-3p">三方仓</span><span class="sd">fla_npu 已接</span></td>
+                <td><span class="src s-new">本次接入</span><span class="sd">原 5 核拆分</span></td>
+                <td>SGLang 原缺 950 融合 C=32</td>
+                <td class="c"><span class="p0">P0</span><span class="pb">Batch 1</span></td>
+                <td><span class="dot full"></span><span class="st-t red">PR #61830 Ready</span><span class="sd">3.0x–7.2x · KL/ACLGraph过</span></td>
+              </tr>
+              <tr>
+                <td class="api">kda_recoverssm_commit_compact<span class="m">GLM-5.3 / Kimi MTP</span></td>
+                <td class="c">KDA MTP</td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">拆分回滚</span></td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">拆分回滚</span></td>
+                <td>双框架 MTP 融合回滚均未接</td>
+                <td class="c"><span class="p0">P0</span><span class="pb">Batch 3</span></td>
+                <td><span class="dot none"></span><span class="st-t muted">待新版 A5 wheel</span></td>
+              </tr>
+              <tr>
+                <td class="api">recurrent_gated_delta_rule<span class="m">Qwen3-Next / 3.5</span></td>
+                <td class="c">GDN Decode</td>
+                <td><span class="src s-3p">三方仓</span><span class="sd">fla_npu 已接</span></td>
+                <td><span class="src s-off">官方算子</span><span class="sd">torch.ops.npu</span></td>
+                <td>SGLang 未接，需 PK 官方核</td>
+                <td class="c"><span class="p1">P1</span><span class="pb">Batch 2</span></td>
+                <td><span class="dot plus"></span><span class="st-t red">环境现成 · 随时可 PK</span></td>
+              </tr>
+
+              <!-- flashinfer-ascend (5) -->
+              <tr class="sep">
+                <td class="grp" rowspan="5">flashinfer<br>ascend<span class="gn">950: 78项<br>有效池 33</span></td>
+                <td class="api">dsv4_1.mixed_quant_sparse_flash_mla<span class="m">DeepSeek-V4.1-Flash</span></td>
+                <td class="c">稀疏 MLA</td>
+                <td><span class="src s-off">官方/自维护</span><span class="sd">cann_ops / _C</span></td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">sgl_kernel</span></td>
+                <td>双框架均未接 CATLASS 核</td>
+                <td class="c"><span class="p0">P0</span><span class="pb">Batch 2</span></td>
+                <td><span class="dot blk"></span><span class="st-t">镜像摸底完毕</span><span class="sd">缺 CANN 9.3 / wheel</span></td>
+              </tr>
+              <tr>
+                <td class="api">dsv4_1.mla_prolog_950<span class="m">DeepSeek-V4.1-Flash</span></td>
+                <td class="c">MLA 前处理</td>
+                <td><span class="src s-off">官方算子</span><span class="sd">mla_prolog_v3</span></td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">拆散实现</span></td>
+                <td>双框架缺 950 融合前处理</td>
+                <td class="c"><span class="p0">P0</span><span class="pb">Batch 2</span></td>
+                <td><span class="dot blk"></span><span class="st-t">同上 · 随 B2 解封</span></td>
+              </tr>
+              <tr>
+                <td class="api">glm_v5.quant_sparse_flash_attention<span class="m">GLM-5.3-Flash (11层)</span></td>
+                <td class="c">稀疏全注意</td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">_C_ascend</span></td>
+                <td><span class="src s-off">官方算子</span><span class="sd">torch_npu</span></td>
+                <td>补齐 GLM-5.3 全注意力层</td>
+                <td class="c"><span class="p0">P0</span><span class="pb">Batch 3</span></td>
+                <td><span class="dot none"></span><span class="st-t muted">计划排期 (B3)</span></td>
+              </tr>
+              <tr>
+                <td class="api">kimi_v3_1.grouped_matmul_situ_quant<span class="m">Kimi-K3.1 (92层MoE)</span></td>
+                <td class="c">MoE GMM</td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">_C_ascend</span></td>
+                <td><span class="src s-off">官方算子</span><span class="sd">CANN MoE</span></td>
+                <td>MXFP8×FP4 融合 MoE 未接</td>
+                <td class="c"><span class="p1">P1</span><span class="pb">Batch 4</span></td>
+                <td><span class="dot none"></span><span class="st-t muted">计划排期 (B4)</span></td>
+              </tr>
+              <tr>
+                <td class="api">step_v5.swa_prolog<span class="m">Step-5 (72层 SWA)</span></td>
+                <td class="c">SWA 前处理</td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">拆散实现</span></td>
+                <td><span class="src s-fw">框架自维护</span><span class="sd">拆散实现</span></td>
+                <td>Step-5 950 融合前处理空缺</td>
+                <td class="c"><span class="p1">P1</span><span class="pb">Batch 4</span></td>
+                <td><span class="dot none"></span><span class="st-t muted">计划排期 (B4)</span></td>
+              </tr>
+
+              <!-- flash-attention-npu (2) -->
+              <tr class="sep">
+                <td class="grp" rowspan="2">FA-npu<span class="gn">950: 9接口<br>(去重5 API)</span></td>
+                <td class="api">fa3.flash_attn_with_kvcache<span class="m">MiniMax-M3 FP8 / Step-5</span></td>
+                <td class="c">FA3 GQA</td>
+                <td><span class="src s-3p">三方仓(非默认)</span><span class="sd">默认走 FIA</span></td>
+                <td><span class="src s-3p">三方仓(默认关)</span><span class="sd">默认走 FIA</span></td>
+                <td>950 FP8 GQA/SWA 需 PK FIA</td>
+                <td class="c"><span class="p1">P1</span><span class="pb">Batch 4</span></td>
+                <td><span class="dot none"></span><span class="st-t muted">计划排期 (B4)</span></td>
+              </tr>
+              <tr>
+                <td class="api">fa4.flash_attn_varlen_func<span class="m">MiniMax-M3 / 4模型 ViT</span></td>
+                <td class="c">FA4 Flex</td>
+                <td><span class="src s-off">官方算子</span><span class="sd">FIA</span></td>
+                <td><span class="src s-off">官方算子</span><span class="sd">FIA v2</span></td>
+                <td>双框架均未接 FA4 / Flex</td>
+                <td class="c"><span class="p1">P1</span><span class="pb">Batch 4</span></td>
+                <td><span class="dot none"></span><span class="st-t muted">计划排期 (B4)</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="legend">
+            <div class="lg">
+              <span><b>调用分类：</b></span>
+              <span><span class="src s-3p">三方仓</span> 社区已接</span>
+              <span><span class="src s-new">本次接入</span> 专项新增</span>
+              <span><span class="src s-fw">框架自维护</span> Triton/_C</span>
+              <span><span class="src s-off">官方算子</span> CANN/FIA</span>
+            </div>
+            <div class="lg">
+              <span><span class="dot full"></span>已提 PR</span>
+              <span><span class="dot plus"></span>就绪可测</span>
+              <span><span class="dot blk"></span>环境受阻</span>
+              <span><span class="dot none"></span>排期中</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：整体规划 / 当前进展 / 下一步 -->
+        <div class="right">
+
+          <!-- 模块 1：整体规划概述 -->
+          <div class="card">
+            <div class="chd">
+              <h2>一、整体规划与选取策略</h2>
+              <span class="tag">证据驱动 · 分批推进</span>
+            </div>
+            <div class="funnel">
+              <div class="fn"><div class="fv">152</div><div class="fl">三仓全硬件</div></div>
+              <div class="fn"><div class="fv">130</div><div class="fl">支持 950</div></div>
+              <div class="fn"><div class="fv">63</div><div class="fl">950有效池</div></div>
+              <div class="fn hi"><div class="fv">11</div><div class="fl">核心靶点</div></div>
+            </div>
+            <ul class="ul">
+              <li><b>三层过滤策略</b>：先剔除 40 CANN 透传壳、13 反向、11 日落与非 950 项；再按<b>“命中 5 Top/主流热点 × 纯自研 × 有真实 Gap”</b>聚焦 11 核（覆盖全部 5 Top 模型与 Qwen3-Next）。</li>
+              <li><b>社区合入纪律</b>：950 实测 <b>≥1.10x</b> 才替换；后续严格执行<b>一算子一 PR</b> 与<b>两步合入法</b>（Step 1 Opt-in → Step 2 补全 E2E 切默认），独立对齐 SGLang / vLLM-Ascend 四道门禁。</li>
+            </ul>
+          </div>
+
+          <!-- 模块 2：当前关键进展 -->
+          <div class="card soft grow">
+            <div class="chd">
+              <h2>二、当前关键进展</h2>
+              <span class="tag">标杆落地 · 体系上线</span>
+            </div>
+            <ul class="ul">
+              <li><b>首单标杆转 Ready</b>：<code>sgl-project/sglang#61830</code>（Opt-in 零回归风险），单算子实测 Decode <b>1.48x–12.82x</b>、Prefill C=32 <b>3.0x–7.2x</b>，回归 UT 19/19 + 新单测 5/5 全绿。</li>
+              <li><b>34 层全栈验证闭环</b>：完成 GLM-5.3 全 KDA 深度（34 层）全栈实测——ACLGraph <code>diff=0</code>、<b>0% HBM 增量</b>、32×512 三态 KL 对齐、全栈加速 <b>1.12x–1.75x</b>，已补充至 PR 评论区。</li>
+              <li><b>Batch 2 摸底定因</b>：完成 7 个 950 镜像普查，查明 <code>cann_ops_transformer</code> 基线齐备，DSV4.1 <code>catlass_dsl</code> 核受阻于缺少 <b>CANN 9.3.0</b> 与 <code>flashinfer</code> 构建包。</li>
+              <li><b>团队工作流沉淀</b>：已建仓 <code>ops-ada2-framework</code>，固化双框架合入标准、7 节点可视化 Pipeline 看板与高 Token 委托-审视闭环。</li>
+            </ul>
+          </div>
+
+          <!-- 模块 3：下一步工作 -->
+          <div class="card dark">
+            <div class="chd">
+              <h2>三、下一步工作</h2>
+              <span class="tag">三线并行</span>
+            </div>
+            <ul class="ul">
+              <li><b>跟进 #61830 合入</b>：促请 SGLang Maintainer 评论 <code>/tag-and-rerun-ci</code> 放行合入 Step 1；补齐含 <code>.so</code> 镜像与真实权重后跑 <code>evalscope</code>/HTTP 推 Step 2 切默认。</li>
+              <li><b>解封 Batch 2 DSV4.1</b>：拉取 CANN 9.3.0（或试编 <code>ascend-catlass 2.3.0</code> + <code>flashinfer</code> 源码），依托机上已有 DSV4.1 权重单算子 PK <code>mixed_quant_sparse_flash_mla</code>。</li>
+              <li><b>并行推进一算子一 PR</b>：在现成容器先跑 <code>fla_npu</code> GDN 950 PK 官方 <code>torch.ops.npu</code>，凭实测胜出证据逐个单算子提 PR。</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 底部红条结论 -->
+      <div class="sumbar">
+        <div class="sk">核心结论</div>
+        <div class="sv">
+          已完成<b>三仓全景家底摸清 → SGLang KDA 首单标杆 PR #61830 Ready + 34 层全栈实测 → 团队标准化工作流与进度看板上线</b>；后续以<b>“单算子真机 PK + 一算子一 PR + 两步合入”</b>有序攻坚 Batch 2–4。
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var deck = document.getElementById("deck");
+  function fit(){
+    var s = Math.min((window.innerWidth - 32) / 1280, (window.innerHeight - 24) / 720, 1.35);
+    deck.style.transform = "scale(" + Math.max(0.4, s) + ")";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+})();
+</script>
+</body>
+</html>
