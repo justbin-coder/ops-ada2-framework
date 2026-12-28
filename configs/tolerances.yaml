@@ -50,3 +50,28 @@ profiles:
       rtol: 5.0e-2
       rel_l2: 5.0e-2
       min_cos_sim: 0.995
+
+  # Official vLLM-Ascend Operator Quality Bar (dual condition: >=99% within atol+rtol*|golden| AND max_abs <= max(fixed_limit, 32*ULP_1.0))
+  vllm_ascend_quality_bar_fp16:
+    source: "vllm-ascend/docs/source/developer_guide/contribution/operator_quality_bar.md"
+    min_pass_ratio: 0.99
+    output:
+      rtol: 0.001953125    # 2^-9
+      atol: 0.001953125    # 2^-9
+      max_abs: 0.1         # max(0.1, 32 * ULP_1.0)
+
+  vllm_ascend_quality_bar_bf16:
+    source: "vllm-ascend/docs/source/developer_guide/contribution/operator_quality_bar.md"
+    min_pass_ratio: 0.99
+    output:
+      rtol: 0.015625       # 2^-6
+      atol: 0.015625       # 2^-6
+      max_abs: 1.0         # max(1.0, 32 * ULP_1.0)
+
+  vllm_ascend_quality_bar_fp32:
+    source: "vllm-ascend/docs/source/developer_guide/contribution/operator_quality_bar.md"
+    min_pass_ratio: 0.99
+    output:
+      rtol: 0.0009765625   # 2^-10
+      atol: 0.000015258789 # 2^-16
+      max_abs: 0.01        # max(0.01, 32 * ULP_1.0)

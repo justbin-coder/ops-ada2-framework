@@ -15,6 +15,20 @@
 
 ---
 
+## 一（续）、SGLang vs vLLM-Ascend 社区合入标准核心差异（必须分框架严格执行）
+
+两个社区的算子合入体系存在显著差异，**严禁混用**。所有细节均来自各自上游官方源码：
+
+| 门禁维度 | SGLang 官方标准（`sgl-project/sglang`） | vLLM-Ascend 官方标准（`vllm-project/vllm-ascend`） |
+|---|---|---|
+| **单算子精度标准** | `atol=3e-2, rtol=3e-2` + rel-L2 `< 5e-2`（KDA）；`max_abs < 1e-2, mean_abs < 1e-3` | **`operator_quality_bar.md` 强制双条件**：<br>① **≥ 99% 元素**满足 `\|actual-golden\| ≤ atol + rtol·\|golden\|`（FP16: `2^-9/2^-9`、BF16: `2^-6/2^-6`、FP32: `2^-10/2^-16`）；<br>② **最大绝对误差** `≤ max(fixed_limit, 32·ULP_1.0)`（FP16 `0.1` / BF16 `1.0` / FP32 `0.01`）；<br>③ 索引/整数必须精确相等，**原地状态变更必测连续多次调用** |
+| **整网精度与状态一致性** | `evalscope`（`ACCURACY_TOLERANCE=0.99`, `gsm8k±3`, `aime25±2`）+ **强制三态 KL**（`kl_test_utils`, `max_samples=32, max_new_tokens=512`） | `ais_bench` / `evalscope` / `lm_eval` / `opencompass`：PR 必报**模型、数据集（split+样本量+版本）、prompt 模板、采样参数与 seed、Baseline vs PR 得分及差值** |
+| **性能与 JIT 风险（vLLM-Ascend 独有）** | `test_npu_performance_utils`（`server-traffic`/`aisbench`）+ `msprof` | ① 必分芯片（**A3 vs A5 分别汇报**）与部署模式（混部/PD 分离、ISL/OSL、并发度）；<br>② **独有强制项**：**JIT 特化与重编译风险评估**（白盒列出所有 compile-key + 黑盒区分启动期/服务期编译次数 + 冷编译/缓存恢复/稳态耗时拆解 + workspace/图缓存显存成本） |
+| **单测与 A5 CI 注册** | `CustomTestCase` + `register_npu_ci` + `scripts/lint/check_test_anti_patterns.py` | ① **无卡 CPU UT 必过**：`TORCH_DEVICE_BACKEND_AUTOLOAD=0 pytest -sv tests/ut`（路径镜像、`unittest` 风格、禁止冗余测试）；<br>② **A5(950) E2E 双注册**：`tests/e2e/pull_request/` 新增文件必登 `estimated_times.yaml`，**A5 专属测试还必登 `test_config.yaml` 映射 A5 分区**（否则默认发到 A2/A3） |
+| **提 PR 前强制清单与触发方式** | `pre-commit` + `.github/PULL_REQUEST_TEMPLATE.md`；push 后自动或按标签触发 CI | **5 步强制项（`vllm-ascend/AGENTS.md`）**：`bash format.sh ci` → 注册 CI yaml → **显式决策 Release Note**（`release_notes/fragments/<PR>.yaml` 或 `No — <原因>`）→ **三步推理 PR 描述**（Purpose/Implementation/Architecture）→ 规范标题 Tag；走 `torch.compile` 必配 schema/FakeTensor/mutation；**CI 为评论触发制（comment-driven）** |
+
+---
+
 ## 二、KDA 两个算子（PR #61830）模型整网验证执行方案
 
 针对当前已提交的 Draft PR（`sgl-project/sglang#61830`：`fla_npu` `recurrent_kda` + `chunk_kda_fwd` C=32 Fused），采用**严格同机同环境 A/B 对照**：
