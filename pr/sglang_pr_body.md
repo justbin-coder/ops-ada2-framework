@@ -8,6 +8,10 @@ On Ascend 950 (`arch35` / `Ascend950PR` / `Ascend950DT`), SGLang's KDA linear-at
 - `fla_npu.ops.ascendc.recurrent_kda`: single-launch fused L2-norm + gate activation (both bounded `safe_gate` and softplus) + `sigmoid(beta)` + in-place slot-indexed SSM state update (supports FP32/BF16 states, per-layer views, `-1` padding slots, and ACLGraph capture).
 - `fla_npu.ops.ascendc.chunk_kda_fwd` (`chunk_size=32` Ascend 950 fused kernel): single-launch fused L2-norm + bounded `safe_gate` + `sigmoid(beta)` + varlen chunked KDA recurrence (`use_exp2=True`), zero-D2H-sync via `extend_seq_lens_cpu` and ACLGraph-safe.
 
+**Two-Step Rollout (Opt-in First → Default Switch Follow-up):**
+- **This PR (Step 1 — Opt-in)**: Adds the `fla_npu` KDA backend strictly as an **opt-in** CLI choice (`--linear-attn-decode-backend fla_npu` / `--linear-attn-prefill-backend fla_npu`). Default KDA behavior on all platforms (including Ascend 950) remains **100% unchanged** (`triton`), ensuring zero regression risk.
+- **Follow-up PR (Step 2 — Default Switch)**: Once full model E2E accuracy (GSM8K via `evalscope`), Prefill/Decode KL consistency (`kl_test_utils`), and E2E serving TTFT/TPOT benchmarks are completed on Ascend 950 target weights, a small follow-up PR will evaluate enabling `fla_npu` by default on `arch35`.
+
 ## Modifications
 
 - **`python/sglang/srt/layers/attention/linear/kernels/kda_fla_npu.py`** *(new)*:
@@ -17,12 +21,10 @@ On Ascend 950 (`arch35` / `Ascend950PR` / `Ascend950DT`), SGLang's KDA linear-at
   - Added `LinearAttnKernelBackend.FLA_NPU` (`"fla_npu"`) and exposed `"fla_npu"` in `LINEAR_ATTN_KERNEL_BACKEND_CHOICES`.
 - **`python/sglang/srt/layers/attention/linear/kda_backend.py`**:
   - Wired `fla_npu` into `KDAKernelDispatcher` (requires `is_npu()`) and generalized the `decode()` safe-gate guard to check `supports_safe_gate_decode`.
-- **`python/sglang/srt/platforms/npu.py`, `python/sglang/srt/layers/attention/linear/selection.py`, `python/sglang/srt/arg_groups/attention_hook.py`**:
-  - Auto-default KDA decode & bounded-gate prefill to `"fla_npu"` only when `is_npu_arch35() and is_fla_npu_kda_available()` (explicit `--linear-attn-*-backend triton` and `--enable-deterministic-inference` take precedence; non-arch35 NPUs and environments without `fla_npu` are unaffected).
 - **`python/sglang/srt/hardware_backend/npu/attention/ascend_kda_backend.py`**:
-  - Preserves `FLANpuKDAKernel` when selected; skips redundant `fused_kda_gate` + `sigmoid` launches on the fused `chunk_size=32` extend path, and automatically falls back to `_AscendKDAExtendKernel` when `track_ssm=True` or outside the fused contract.
+  - Preserves `FLANpuKDAKernel` when explicitly selected via `--linear-attn-*-backend fla_npu`; skips redundant `fused_kda_gate` + `sigmoid` launches on the fused `chunk_size=32` extend path, and automatically falls back to `_AscendKDAExtendKernel` when `track_ssm=True` or outside the fused contract. Default backend selection is completely untouched.
 - **`test/registered/attention/test_kda_fla_npu.py`** *(new)*:
-  - Registered on `extra-a-test-npu` (`est_time=120`). Tests `FLANpuKDAKernel` against both an independent pure-PyTorch FP32 golden oracle and `TritonKDAKernel` across `B=1..128`, bounded/unbounded gates, FP32/BF16 states, non-contiguous `cache_indices` with `-1` padding slots and multi-layer state views, `is_npu_arch35()` gating, varlen `C=32` fused prefill + state writeback, `KDAKernelDispatcher`, and `torch.npu.NPUGraph` capture/replay.
+  - Registered on `extra-a-test-npu` (`est_time=120`; automatically skipped when `fla_npu` is not installed). Tests `FLANpuKDAKernel` against both an independent pure-PyTorch FP32 golden oracle and `TritonKDAKernel` across `B=1..128`, bounded/unbounded gates, FP32/BF16 states, non-contiguous `cache_indices` with `-1` padding slots and multi-layer state views, `is_npu_arch35()` gating, varlen `C=32` fused prefill + state writeback, `KDAKernelDispatcher`, and `torch.npu.NPUGraph` capture/replay.
 
 ## Accuracy Tests
 
@@ -65,7 +67,17 @@ Measured on **Ascend 950 (`Ascend950PR_9579`, 128 GB HBM)** following SGLang's K
 | GLM-5.3-Flash (`H=8, D=128`) | 16384 | 5916.1 → 982.8 us *(warm)* | **6.02x** *(7.01x vs C=64)* | PASS |
 | **Kimi-K3.1-Pro** (`H=12, D=128`) | 512 / 2048 / 8192 | 318.6 / 1037.8 / 4288.6 → 134.2 / 220.3 / 598.8 us *(warm)* | **2.37x / 4.71x / 7.16x** | PASS |
 
-*(Marked as Draft while E2E GLM-5.3-Flash / Kimi-K3.1-Pro server TTFT/TPOT + KL consistency results on Ascend 950 weights are added.)*
+*(This PR is strictly **Opt-in** via `--linear-attn-decode-backend fla_npu` / `--linear-attn-prefill-backend fla_npu` with zero default-path changes. Full E2E server TTFT/TPOT, `evalscope` GSM8K, and `kl_test_utils` Prefill/Decode KL consistency results on Ascend 950 target weights will accompany the Step 2 default-switch follow-up PR.)*
+
+## Usage
+
+```bash
+python3 -m sglang.launch_server \
+  --model-path <KDA_MODEL_PATH> \
+  --attention-backend ascend \
+  --linear-attn-decode-backend fla_npu \
+  --linear-attn-prefill-backend fla_npu
+```
 
 ## Checklist
 
