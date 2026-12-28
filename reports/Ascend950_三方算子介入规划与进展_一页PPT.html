@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>昇腾 950 三方算子仓接入推理框架：排期规划与当前进展</title>
+<title>昇腾 950 三方算子接入规划与进展（基于 5×Top CUDA 固定靶基线）</title>
 <style>
   :root{
     --red:#C00000; --red-d:#8E0A0A; --red-soft:#FBF2F2;
-    --t1:#111827; --t2:#3F4654; --t3:#6B7280; --t4:#9AA1AC;
-    --line:#D5D9DF; --line-l:#E8EBEF; --fill:#F4F5F7;
+    --t1:#111827; --t2:#3F4654; --t3:#6B7280;
+    --line:#D5D9DF; --line-l:#E8EBEF;
     --stage:#ECEEF2; --paper:#FFFFFF;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -27,103 +27,112 @@
   }
   .slide{
     position:absolute;inset:0;width:1280px;height:720px;background:var(--paper);
-    display:flex;flex-direction:column;padding:20px 26px 16px;
+    display:flex;flex-direction:column;padding:18px 24px 14px;
   }
   b{font-weight:700;color:var(--t1)}
-  .r{color:var(--red);font-weight:700}
 
   /* 顶部标题栏 */
   .hd{
     flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;
-    border-bottom:2px solid var(--red);padding-bottom:7px;margin-bottom:11px;
+    border-bottom:2px solid var(--red);padding-bottom:6px;margin-bottom:9px;
   }
-  .hd h1{font-size:20px;font-weight:700;color:var(--red);line-height:1.25}
-  .hd .meta{font-size:10px;color:var(--t3);text-align:right;line-height:1.35}
+  .hd h1{font-size:19.5px;font-weight:700;color:var(--red);line-height:1.25}
+  .hd .meta{font-size:9.8px;color:var(--t3);text-align:right;line-height:1.35}
 
-  /* 左右主体：左统一单表 + 右极简文字 */
+  /* 左右主体：左统一总表 + 右极简文字 */
   .main{
     flex:1;min-height:0;
-    display:grid;grid-template-columns:2.28fr 1fr;gap:18px;
+    display:grid;grid-template-columns:2.35fr 1fr;gap:16px;
   }
 
-  /* ═══ 左侧：统一极简总表 ═══ */
+  /* ═══ 左侧：基于 CUDA 固定靶基线的极简汇报总表 ═══ */
   .left{display:flex;flex-direction:column;min-height:0}
   .tcap{
     flex-shrink:0;display:flex;justify-content:space-between;align-items:baseline;
     padding-bottom:4px;margin-bottom:5px;border-bottom:1.5px solid var(--red);
   }
-  .tcap .tt{font-size:12.5px;font-weight:700;color:var(--red)}
-  .tcap .tn{font-size:9.5px;color:var(--t3)}
+  .tcap .tt{font-size:12px;font-weight:700;color:var(--red)}
+  .tcap .tn{font-size:9.2px;color:var(--t2)}
+  .tcap .tn b{color:var(--red)}
 
   .tbl{width:100%;border-collapse:collapse;table-layout:fixed;flex:1}
   .tbl th{
-    background:var(--red);color:#fff;font-size:9.8px;font-weight:700;
-    padding:4.5px 5px;text-align:left;line-height:1.2;border:1px solid var(--red);
+    background:var(--red);color:#fff;font-size:9.5px;font-weight:700;
+    padding:4.2px 4.5px;text-align:left;line-height:1.18;border:1px solid var(--red);
   }
   .tbl th.sub{background:var(--red-d)}
   .tbl th.c,.tbl td.c{text-align:center}
   .tbl td{
-    border:1px solid var(--line);padding:3.2px 5px;font-size:9.2px;
-    color:var(--t2);line-height:1.25;vertical-align:middle;word-break:break-word;
+    border:1px solid var(--line);padding:3px 4.5px;font-size:8.9px;
+    color:var(--t2);line-height:1.23;vertical-align:middle;word-break:break-word;
   }
   .tbl td.grp{
-    background:var(--red-soft);text-align:center;vertical-align:middle;padding:4px;
+    background:var(--red-soft);text-align:center;vertical-align:middle;padding:3.5px;
   }
-  .tbl td.grp .gn{font-size:10.5px;font-weight:700;color:var(--red);line-height:1.25}
-  .tbl td.grp .gc{display:block;font-size:9.8px;font-weight:700;color:var(--t1);margin-top:3px}
-  .tbl td.grp .gs{display:block;font-size:8.6px;font-weight:400;color:var(--t3);margin-top:2px;line-height:1.22}
+  .tbl td.grp .gn{font-size:10px;font-weight:700;color:var(--red);line-height:1.2}
+  .tbl td.grp .gc{display:block;font-size:9.3px;font-weight:700;color:var(--t1);margin-top:2px}
+  .tbl td.grp .gs{display:block;font-size:8.2px;font-weight:400;color:var(--t3);margin-top:2px;line-height:1.2}
 
   .tbl td.api{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:9px;font-weight:700;color:var(--t1);
+    font-size:8.6px;font-weight:700;color:var(--t1);
   }
-  .tbl td.iface{font-size:8.9px;color:var(--t2);line-height:1.26}
+  .tbl td.api .map{
+    display:block;font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:8.1px;font-weight:400;color:var(--t3);margin-top:1px;
+  }
+  .tbl td.iface{font-size:8.5px;color:var(--t2);line-height:1.22}
   .tbl td.iface .fn{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:8.7px;color:var(--t1);
+    font-size:8.3px;color:var(--t1);
   }
-  .tbl td.iface .nt{color:var(--t3);font-size:8.5px}
+  .tbl td.iface .nt{color:var(--t3);font-size:8.2px}
   .tbl tr.sep td{border-top:1.8px solid var(--t2)}
   .tbl tr.hi td{background:#FFF8F8}
   .tbl tr.hi td.grp{background:var(--red-soft)}
+  .tbl tr.muted td{background:#FAFAFB}
+  .tbl tr.muted td.grp{background:var(--red-soft)}
+
   .p0{color:var(--red);font-weight:700}
-  .p1{color:var(--t2);font-weight:700}
-  .prog-ok{color:var(--t1);line-height:1.28}
+  .p1{color:#1F2937;font-weight:700}
+  .p2{color:var(--t3);font-weight:700}
+  .prog-ok{color:var(--t1);line-height:1.22}
   .prog-ok b{color:var(--red)}
-  .prog-wait{color:var(--t3)}
+  .prog-gap{color:#9A3412;font-weight:700}
+  .prog-pass{color:var(--t3)}
+  .prog-wait{color:var(--t2)}
 
   .foot-note{
-    flex-shrink:0;margin-top:5px;font-size:8.8px;color:var(--t3);line-height:1.35;
+    flex-shrink:0;margin-top:4px;font-size:8.4px;color:var(--t3);line-height:1.32;
   }
   .foot-note b{color:var(--t2)}
   .foot-note code{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:8.5px;color:var(--t2);background:#F3F4F6;padding:0 3px;border-radius:2px;
+    font-size:8.2px;color:var(--t2);background:#F3F4F6;padding:0 3px;border-radius:2px;
   }
 
   /* ═══ 右侧：极简无卡片 1、2、3 分节 ═══ */
   .right{
     display:flex;flex-direction:column;justify-content:space-between;
-    border-left:1px solid var(--line);padding-left:16px;min-height:0;
+    border-left:1px solid var(--line);padding-left:14px;min-height:0;
   }
   .sec{display:flex;flex-direction:column}
   .sec-t{
-    font-size:13px;font-weight:700;color:var(--red);
-    padding-bottom:4px;margin-bottom:8px;border-bottom:2px solid var(--red);
+    font-size:12.5px;font-weight:700;color:var(--red);
+    padding-bottom:3.5px;margin-bottom:6.5px;border-bottom:2px solid var(--red);
   }
   .sec.dark .sec-t{color:var(--t1);border-bottom-color:var(--t1)}
 
-  .plist{list-style:none;display:flex;flex-direction:column;gap:8px}
-  .plist li{font-size:11.3px;color:var(--t2);line-height:1.55}
+  .plist{list-style:none;display:flex;flex-direction:column;gap:6.5px}
+  .plist li{font-size:10.8px;color:var(--t2);line-height:1.5}
   .plist li .no{color:var(--red);font-weight:700;margin-right:3px}
   .sec.dark .plist li .no{color:var(--t1)}
   .plist li b{color:var(--t1)}
   .plist li .hi{color:var(--red);font-weight:700}
   .plist li code{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:10px;color:var(--t1);background:#F3F4F6;padding:0 3px;border-radius:2px;
+    font-size:9.5px;color:var(--t1);background:#F3F4F6;padding:0 2.5px;border-radius:2px;
   }
-
   .divider{height:1px;background:var(--line-l);margin:2px 0}
 
   @page{size:1280px 720px;margin:0}
@@ -140,177 +149,177 @@
 
       <!-- 顶部标题 -->
       <div class="hd">
-        <h1>昇腾 950 三方算子仓接入推理框架：排期规划与当前进展</h1>
-        <div class="meta">硬件：Ascend 950 (arch35) ｜ 框架：vLLM-Ascend · SGLang ｜ 2026-12-28</div>
+        <h1>昇腾 950 三方算子接入推理框架：基于 CUDA 固定靶基线的排期规划与进展</h1>
+        <div class="meta">基线：5×Top 固定靶 CUDA 调用（70符号→31项API） ｜ 硬件：Ascend 950 ｜ 2026-12-28</div>
       </div>
 
-      <!-- 主体：左统一总表 + 右极简文字 -->
+      <!-- 主体：左统一简表 + 右极简文字 -->
       <div class="main">
 
-        <!-- 左侧：三仓合并为一张极简总表（顺序：fla_npu → FA-npu → flashinfer-ascend） -->
+        <!-- 左侧：基于 CUDA 固定靶基线的代表算子简表（FLA → FA → FlashInfer） -->
         <div class="left">
           <div class="tcap">
-            <span class="tt">三方算子仓关键算子适配排期与当前进展（源码级同点位接口核验）</span>
-            <span class="tn">仓列数字：已有昇腾 950 实现 / 上游原仓公开算子数</span>
+            <span class="tt">三方仓 CUDA 固定靶高频算子对标与昇腾 950 接入进展（精选 12 项核心代表）</span>
+            <span class="tn">31项基线分流：原生就绪 <b>11</b>（已闭环<b>5</b>/待适配<b>6</b>）· CANN透传 9 · 反哺仓缺口 11</span>
           </div>
 
           <table class="tbl">
             <colgroup>
               <col style="width:66px">
-              <col style="width:136px">
-              <col style="width:60px">
-              <col style="width:70px">
-              <col style="width:164px">
-              <col style="width:164px">
-              <col style="width:34px">
+              <col style="width:146px">
+              <col style="width:56px">
+              <col style="width:76px">
+              <col style="width:162px">
+              <col style="width:162px">
+              <col style="width:36px">
               <col style="width:auto">
             </colgroup>
             <thead>
               <tr>
-                <th class="c">算子仓<br><span style="font-weight:400;font-size:8.5px">(昇腾/上游)</span></th>
-                <th>关键算子 API</th>
+                <th class="c">算子仓<br><span style="font-weight:400;font-size:8px">(CUDA基线/950)</span></th>
+                <th>CUDA 固定靶基线 API</th>
                 <th class="c">类别</th>
-                <th>调用模型</th>
-                <th>vLLM-Ascend 同点位调用</th>
-                <th>SGLang 同点位调用</th>
+                <th>CUDA 靶点模型</th>
+                <th>vLLM-Ascend 950 现状</th>
+                <th>SGLang 950 现状</th>
                 <th class="c sub">优先</th>
-                <th class="sub">当前进展</th>
+                <th class="sub">当前进展 / 动作</th>
               </tr>
             </thead>
             <tbody>
-              <!-- 1. fla_npu (4) -->
+              <!-- 1. FLA (3) -->
               <tr class="hi">
-                <td class="grp" rowspan="4">
-                  <span class="gn">fla_npu</span>
-                  <span class="gc">43 / 84</span>
-                  <span class="gs">有效推理 21</span>
+                <td class="grp" rowspan="3">
+                  <span class="gn">FLA</span>
+                  <span class="gc">基线 5 项</span>
+                  <span class="gs">原生就绪 4<br>仓缺口 1</span>
                 </td>
-                <td class="api">recurrent_kda</td>
-                <td class="c">KDA Decode</td>
+                <td class="api">fla.ops.fused_recurrent_kda<span class="map">→ fla_npu.recurrent_kda</span></td>
+                <td class="c">KDA<br>Decode</td>
                 <td>GLM-5.3<br>Kimi-K3.1</td>
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.recurrent_kda</span></td>
-                <td class="iface"><span class="nt">原 Triton：</span><span class="fn">fused_sigmoid_gating_delta_rule_update</span> → 已接 <span class="fn">fla_npu</span></td>
+                <td class="iface"><span class="nt">原 Triton →</span> 已接 <span class="fn">fla_npu.recurrent_kda</span></td>
                 <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-ok">完成适配接入，测试闭环，PR #61830 已提交；单算子加速：<b>1.48x–12.82x</b>，整网加速：<b>1.12x–1.75x</b></td>
+                <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>1.48x–12.82x</b>，整网 <b>1.12x–1.75x</b></td>
               </tr>
               <tr class="hi">
-                <td class="api">chunk_kda_fwd (C=32)</td>
-                <td class="c">KDA Prefill</td>
+                <td class="api">fla.ops.chunk_kda<span class="map">→ fla_npu.chunk_kda_fwd (C=32)</span></td>
+                <td class="c">KDA<br>Prefill</td>
                 <td>GLM-5.3<br>Kimi-K3.1</td>
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.chunk_kda_fwd</span></td>
-                <td class="iface"><span class="nt">原 Triton：</span><span class="fn">fused_kda_gate</span> + 拆分 → 已接 <span class="fn">fla_npu</span></td>
+                <td class="iface"><span class="nt">原 Triton →</span> 已接 <span class="fn">fla_npu.chunk_kda_fwd</span></td>
                 <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-ok">完成适配接入，测试闭环，PR #61830 已提交；单算子加速：<b>3.00x–7.16x</b>，整网加速：<b>1.18x–1.53x</b></td>
+                <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>3.00x–7.16x</b>，整网 <b>1.18x–1.53x</b></td>
               </tr>
-              <tr>
-                <td class="api">kda_recoverssm_commit_compact_fused</td>
-                <td class="c">KDA MTP 回滚</td>
-                <td>GLM-5.3<br>Kimi-K3.1</td>
-                <td class="iface"><span class="fn">vllm_ascend.ops.triton.kda.recoverssm</span> + <span class="fn">torch.ops.vllm.kda_state_{gather,scatter}</span></td>
-                <td class="iface"><span class="fn">spec_utils.relayed_commit_state_slots</span> + <span class="fn">sgl_kernel_npu.kda_target_verify</span></td>
-                <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-wait">待适配</td>
-              </tr>
-              <tr>
-                <td class="api">recurrent_gated_delta_rule</td>
-                <td class="c">GDN Decode</td>
-                <td>Qwen3-Next<br>Qwen3.5</td>
-                <td class="iface"><span class="fn">fla_npu.ops.ascendc.recurrent_gated_delta_rule</span></td>
-                <td class="iface"><span class="fn">torch.ops.npu.recurrent_gated_delta_rule</span></td>
+              <tr class="muted">
+                <td class="api">fla.modules.norm.rms_norm_gated<span class="map">→ fla_npu 尚未实现</span></td>
+                <td class="c">门控<br>Norm</td>
+                <td>Kimi-K3.1</td>
+                <td class="iface">框架内 Triton / PyTorch 回退</td>
+                <td class="iface"><span class="fn">sglang.kernels...layernorm_gated</span> (Triton)</td>
                 <td class="c"><span class="p1">P1</span></td>
-                <td class="prog-wait">待适配</td>
+                <td class="prog-gap">反哺 fla_npu 补齐</td>
               </tr>
 
-              <!-- 2. flash-attention-npu (4) —— 已前置到 flashinfer-ascend 之前 -->
+              <!-- 2. FA (4) -->
               <tr class="sep">
                 <td class="grp" rowspan="4">
-                  <span class="gn">FA-npu</span>
-                  <span class="gc">9 / 18</span>
-                  <span class="gs">950: v3(5)+v4(4)<br>910: 17/18</span>
+                  <span class="gn">FA</span>
+                  <span class="gc">基线 5 项</span>
+                  <span class="gs">原生就绪 4<br>官方替代 1</span>
                 </td>
-                <td class="api">flash_attn_npu_3.<br>flash_attn_with_kvcache</td>
-                <td class="c">FA3 分页<br>注意力</td>
-                <td>MiniMax-M3<br>Step-5</td>
-                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span>；Step-5(投机)/RL训推一致场景走 <span class="fn">flash_attn_npu_3.flash_attn_with_kvcache</span></td>
-                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span>；<span class="fn">ASCEND_USE_FA=1</span> 场景走 <span class="fn">flash_attn_npu_3.flash_attn_with_kvcache</span></td>
-                <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-wait">待适配</td>
-              </tr>
-              <tr>
-                <td class="api">flash_attn_npu_3.<br>flash_attn_varlen_func</td>
+                <td class="api">flash_attn_varlen_func (FA3)<span class="map">→ flash_attn_npu_3.varlen_func</span></td>
                 <td class="c">FA3 变长<br>注意力</td>
-                <td>MiniMax-M3<br>Step-5</td>
-                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接入FA3)</span></td>
-                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span> <span class="nt">(未接入FA3)</span></td>
-                <td class="c"><span class="p1">P1</span></td>
-                <td class="prog-wait">待适配</td>
+                <td>5×Top全覆盖<br>(含MLA Prefill)</td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接FA3)</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span> <span class="nt">(未接FA3)</span></td>
+                <td class="c"><span class="p0">P0</span></td>
+                <td class="prog-wait">待适配（重点专项：先 PK FIA 后铺变长接入）</td>
               </tr>
               <tr>
-                <td class="api">flash_attn_npu_4.<br>flash_attn_varlen_func</td>
-                <td class="c">FA4 变长<br>含 MXFP8</td>
-                <td>MiniMax-M3<br>ViT (GLM/Kimi/DSV4/Step5)</td>
-                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
-                <td class="iface">默认走 <span class="fn">sgl_kernel_npu.fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
-                <td class="c"><span class="p1">P1</span></td>
-                <td class="prog-wait">待适配</td>
+                <td class="api">get_scheduler_metadata<span class="map">→ fa3.flash_attn_with_kvcache</span></td>
+                <td class="c">FA3 分页<br>注意力</td>
+                <td>MiniMax-M3<br>Step-5 / Qwen3</td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span>；Step-5(投机)/RL走 <span class="fn">fa3.with_kvcache</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span>；<span class="fn">ASCEND_USE_FA=1</span> 走 <span class="fn">fa3</span></td>
+                <td class="c"><span class="p0">P0</span></td>
+                <td class="prog-wait">待 PK 定性（摸底默认不走 FA3 的能力/性能 Gap）</td>
               </tr>
               <tr>
-                <td class="api">flash_attn_npu_4.<br>flash_attn_func</td>
-                <td class="c">FA4 稠密<br>自定义掩码</td>
-                <td>ViT (GLM/Kimi/DSV4/Step5)</td>
-                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
-                <td class="iface">默认走 <span class="fn">sgl_kernel_npu.fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
+                <td class="api">cute.flash_attn_varlen_func (FA4)<span class="map">→ flash_attn_npu_4.varlen_func</span></td>
+                <td class="c">FA4 变长<br>含MXFP8</td>
+                <td>5×Top全覆盖<br>+ ViT</td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接FA4)</span></td>
+                <td class="iface">默认走 <span class="fn">sgl_kernel_npu.fused_infer_attention_score</span> <span class="nt">(未接FA4)</span></td>
+                <td class="c"><span class="p1">P1</span></td>
+                <td class="prog-wait">待适配（两框架 FA4 0 接入）</td>
+              </tr>
+              <tr>
+                <td class="api">flash_attn_func<span class="map">→ fa3/fa4.flash_attn_func</span></td>
+                <td class="c">FA3/4 稠密<br>注意力</td>
+                <td>GLM-5.3<br>DSV4.1 / ViT</td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接)</span></td>
+                <td class="iface">默认走 <span class="fn">sgl_kernel_npu.fused_infer_attention_score</span> <span class="nt">(未接)</span></td>
                 <td class="c"><span class="p1">P1</span></td>
                 <td class="prog-wait">待适配</td>
               </tr>
 
-              <!-- 3. flashinfer-ascend (4) -->
+              <!-- 3. FlashInfer (5) -->
               <tr class="sep">
-                <td class="grp" rowspan="4">
-                  <span class="gn">flashinfer<br>ascend</span>
-                  <span class="gc">78 / 217</span>
-                  <span class="gs">原生自研 38<br>CANN透传 40</span>
+                <td class="grp" rowspan="5">
+                  <span class="gn">FlashInfer</span>
+                  <span class="gc">基线 21 项</span>
+                  <span class="gs">原生就绪 3<br>CANN透传 9<br>仓缺口 9</span>
                 </td>
-                <td class="api">deepseek_v4_1.<br>mixed_quant_sparse_flash_mla</td>
-                <td class="c">稀疏 MLA</td>
-                <td>DeepSeek-V4.1</td>
-                <td class="iface"><span class="fn">torch.ops.cann_ops_transformer</span> / <span class="fn">torch.ops._C_ascend.npu_sparse_flash_mla</span></td>
+                <td class="api">mla.trtllm_batch_decode_sparse_mla<span class="map">→ dsv4_1.mixed_quant_sparse_flash_mla</span></td>
+                <td class="c">稀疏 MLA<br>Decode</td>
+                <td>5×Top全覆盖<br>(DSV4.1 主)</td>
+                <td class="iface"><span class="fn">cann_ops_transformer</span> / <span class="fn">_C_ascend.npu_sparse_flash_mla</span></td>
                 <td class="iface"><span class="fn">sgl_kernel_npu.mixed_quant_sparse_flash_mla_dsl</span></td>
                 <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-wait">待适配</td>
+                <td class="prog-wait">待适配（950 原生就绪，待 CANN 9.3/CATLASS 环境）</td>
               </tr>
               <tr>
-                <td class="api">deepseek_v4_1.<br>mla_prolog_950</td>
-                <td class="c">MLA 前处理</td>
-                <td>DeepSeek-V4.1</td>
-                <td class="iface"><span class="fn">torch_npu.npu_mla_prolog_v3</span></td>
-                <td class="iface"><span class="fn">sgl_kernel_npu</span> 拆分前处理</td>
-                <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-wait">待适配</td>
-              </tr>
-              <tr>
-                <td class="api">glm_v5.<br>quant_sparse_flash_attention</td>
-                <td class="c">稀疏全注意</td>
-                <td>GLM-5.3</td>
-                <td class="iface"><span class="fn">torch.ops._C_ascend.npu_sparse_flash_attention</span></td>
-                <td class="iface"><span class="fn">torch_npu.npu_sparse_flash_attention</span></td>
-                <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-wait">待适配</td>
-              </tr>
-              <tr>
-                <td class="api">kimi_v3_1.<br>grouped_matmul_situ_quant</td>
-                <td class="c">MoE 分组<br>矩阵乘</td>
-                <td>Kimi-K3.1</td>
-                <td class="iface"><span class="fn">torch_npu.npu_grouped_matmul</span> / <span class="fn">torch.ops._C_ascend.gmm_swiglu_oai_mx_quant</span></td>
-                <td class="iface"><span class="fn">torch.ops.npu.npu_grouped_matmul_swiglu_quant_v2</span></td>
+                <td class="api">gemma_fused_add_rmsnorm<span class="map">→ flashinfer Triton 原生核</span></td>
+                <td class="c">融合<br>Norm</td>
+                <td>MiniMax-M3</td>
+                <td class="iface"><span class="fn">torch_npu.npu_gemma_rms_norm</span> (拆分)</td>
+                <td class="iface"><span class="fn">torch_npu.npu_add_rms_norm</span></td>
                 <td class="c"><span class="p1">P1</span></td>
-                <td class="prog-wait">待适配</td>
+                <td class="prog-wait">待适配（950 单算子 PK）</td>
+              </tr>
+              <tr class="muted">
+                <td class="api">top_k_top_p / min_p_sampling (4项)<span class="map">→ 950 仓仅 CANN 透传</span></td>
+                <td class="c">采样族<br>高频</td>
+                <td>5×Top全覆盖</td>
+                <td class="iface"><span class="fn">torch_npu.npu_top_k_top_p</span></td>
+                <td class="iface"><span class="fn">torch_npu.npu_top_k_top_p</span></td>
+                <td class="c"><span class="p2">—</span></td>
+                <td class="prog-pass">CANN 透传封装，无需性能替换（仅API兼容）</td>
+              </tr>
+              <tr class="muted">
+                <td class="api">comm.allreduce_fusion<span class="map">→ flashinfer-ascend 尚未实现</span></td>
+                <td class="c">通信<br>融合</td>
+                <td>5×Top全覆盖</td>
+                <td class="iface">HCCL <span class="fn">all_reduce</span> + 独立 Norm</td>
+                <td class="iface">HCCL <span class="fn">all_reduce</span> + <span class="fn">npu_add_rms_norm</span></td>
+                <td class="c"><span class="p0">P0缺</span></td>
+                <td class="prog-gap">反哺算子仓补齐（5/5 最高频缺口）</td>
+              </tr>
+              <tr class="muted">
+                <td class="api">mxfp8_quantize / mm_mxfp8 / BatchMLA<span class="map">→ flashinfer-ascend 尚未实现</span></td>
+                <td class="c">MXFP8 /<br>通用MLA</td>
+                <td>DSV4.1 / GLM<br>Kimi / MiniMax</td>
+                <td class="iface"><span class="fn">torch_npu.npu_dynamic_mx_quant</span> / <span class="fn">npu_quant_matmul</span></td>
+                <td class="iface"><span class="fn">torch.ops.npu.npu_dynamic_mx_quant</span> / FIA</td>
+                <td class="c"><span class="p0">P0缺</span></td>
+                <td class="prog-gap">反哺算子仓补齐 950 原生核</td>
               </tr>
             </tbody>
           </table>
 
           <div class="foot-note">
-            <b>接口源头约定：</b><code>torch_npu.*</code> / <code>torch.ops.npu.*</code> / <code>cann_ops_transformer</code> = CANN 官方；<code>torch.ops._C_ascend.*</code> = vLLM-Ascend 仓内 <code>csrc/</code> 自研 Ascend C；<code>sgl_kernel_npu.*</code> = SGLang 配套 NPU 算子仓；<code>fla_npu.*</code> / <code>flash_attn_npu_*</code> = 三方算子仓。
+            <b>口径说明：</b>左表严格以 5×Top CUDA 固定靶（70 符号→31 项 API）为基线，完整明细见《固定靶 CUDA 基线三方算子全景总表》。昇腾仓延伸高价值原生核（<code>kda_recoverssm</code>、<code>glm_v5.quant_sparse_flash_attention</code> 等 4 项）同步纳入总表附录统筹推进。
           </div>
         </div>
 
@@ -320,9 +329,9 @@
           <div class="sec">
             <div class="sec-t">一、整体规划概述</div>
             <ul class="plist">
-              <li><span class="no">1.</span><b>基线对标与介入节奏：</b>以 CUDA 侧在 Top 模型上实际调用的三方算子为基线，严谨查证 vLLM-Ascend 与 SGLang 昇腾侧同点位调用算子与 Gap，据此排定三方仓成熟算子的适配介入节奏。</li>
-              <li><span class="no">2.</span><b>单算子到整网验证闭环：</b>先在 950 实测对比单算子精度与性能，确认取得净加速比后开展整网精度与性能测试，通过门禁标准后严格按照框架侧集成标准提交适配 PR。</li>
-              <li><span class="no">3.</span><b>迭代交付机制：</b>遵循“一算子一 PR”与“先 Opt-in 零回归合入、后整网达标切默认”两步走，持续推进三方仓成熟算子落地两框架。</li>
+              <li><span class="no">1.</span><b>以 CUDA 固定靶为目标基线：</b>锚定 5×Top 模型在 CUDA 侧调用的 31 项三方算子（70 符号），逐一查证昇腾 950 仓现状与两框架同点位实现，按<b>“框架接入 / 透传剔除 / 缺口反哺”</b>三向精准分流。</li>
+              <li><span class="no">2.</span><b>证据驱动的端到端闭环：</b>对 950 原生就绪算子先做单算子精度与性能 PK，确认净加速比后开展整网精度与性能验证，达标后按框架社区标准提交适配 PR。</li>
+              <li><span class="no">3.</span><b>双闭环节奏控制：</b>框架侧坚持“一算子一 PR、先 Opt-in 后切默认”；算子仓缺失的高频项形成需求清单反向推动三方仓补齐。</li>
             </ul>
           </div>
 
@@ -331,8 +340,8 @@
           <div class="sec">
             <div class="sec-t">二、当前关键进展</div>
             <ul class="plist">
-              <li><span class="no">1.</span><b>完成 SGLang 基于 fla_npu 的 KDA 算子适配介入：</b>完成 <code>recurrent_kda</code> 与 <code>chunk_kda_fwd (C=32)</code> 接入与测试闭环，提交 <span class="hi">PR #61830（Ready）</span>；单算子加速 <span class="hi">1.48x–12.82x</span>（Decode）/ <span class="hi">3.00x–7.16x</span>（Prefill），34 层整网加速 <span class="hi">1.12x–1.75x</span>（KL 对齐、ACLGraph 零误差、HBM 零增量）。</li>
-              <li><span class="no">2.</span><b>Agent 开发环境基线形成：</b>基于 SGLang / vLLM-Ascend 社区测试与集成规范，建成稳定合规的算子适配 Agent 开发环境（<code>ops-ada2-framework</code>）及可视化进度跟踪看板，可支撑团队复用。</li>
+              <li><span class="no">1.</span><b>完成 SGLang 基于 fla_npu 的 KDA 算子适配介入：</b>完成 <code>recurrent_kda</code> 与 <code>chunk_kda_fwd (C=32)</code> 接入与闭环测试，提交 <span class="hi">PR #61830（Ready）</span>；单算子加速 <span class="hi">1.48x–12.82x</span> / <span class="hi">3.00x–7.16x</span>，34 层整网加速 <span class="hi">1.12x–1.75x</span>（KL 对齐、ACLGraph 零误差、HBM 零增量）。</li>
+              <li><span class="no">2.</span><b>基线总表与 Agent 开发环境成型：</b>完成 5×Top CUDA 基线 31 项全景总表摸底，并建成符合两框架社区测试集成标准的 Agent 开发环境（<code>ops-ada2-framework</code>）及可视化看板。</li>
             </ul>
           </div>
 
@@ -341,8 +350,9 @@
           <div class="sec dark">
             <div class="sec-t">三、下一步工作</div>
             <ul class="plist">
-              <li><span class="no">1.</span><b>跟进已提交 PR 合入：</b>推动 SGLang 社区完成 PR #61830 的 CI 评审与合入，并随完整权重与镜像就绪推进默认后端切换。</li>
-              <li><span class="no">2.</span><b>按清单推进未接入成熟算子：</b>依据算子调用清单，按“一算子一 PR”持续开展三方仓成熟但框架侧未接入高价值算子的测试验证与适配 PR 提交。</li>
+              <li><span class="no">1.</span><b>跟进已提交 PR 合入：</b>推动 SGLang 社区完成 PR #61830 CI 评审合入，并在完整权重就绪后切换默认后端。</li>
+              <li><span class="no">2.</span><b>重点攻关 FA 框架集成：</b>在 950 完成 FA3 vs CANN FIA 能力/性能摸底（破解默认 0 调用现状），推进 <code>flash_attn_varlen_func</code> 与 FA4 优势场景接入两框架。</li>
+              <li><span class="no">3.</span><b>滚动推进原生适配与仓缺口反哺：</b>按清单逐一 PK 并提单 DSV4.1 稀疏 MLA、KDA MTP 等 950 原生高价值算子，同时将 <code>allreduce_fusion</code> / <code>mxfp8_quantize</code> 等缺口反哺三方仓。</li>
             </ul>
           </div>
 
