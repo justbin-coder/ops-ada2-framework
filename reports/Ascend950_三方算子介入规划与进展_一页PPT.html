@@ -63,8 +63,8 @@
   .tbl th.sub{background:var(--red-d)}
   .tbl th.c,.tbl td.c{text-align:center}
   .tbl td{
-    border:1px solid var(--line);padding:3.8px 5px;font-size:9.3px;
-    color:var(--t2);line-height:1.28;vertical-align:middle;word-break:break-word;
+    border:1px solid var(--line);padding:3.2px 5px;font-size:9.2px;
+    color:var(--t2);line-height:1.25;vertical-align:middle;word-break:break-word;
   }
   .tbl td.grp{
     background:var(--red-soft);text-align:center;vertical-align:middle;padding:4px;
@@ -156,13 +156,13 @@
 
           <table class="tbl">
             <colgroup>
-              <col style="width:68px">
-              <col style="width:142px">
-              <col style="width:62px">
-              <col style="width:74px">
-              <col style="width:154px">
-              <col style="width:156px">
-              <col style="width:36px">
+              <col style="width:66px">
+              <col style="width:136px">
+              <col style="width:60px">
+              <col style="width:70px">
+              <col style="width:164px">
+              <col style="width:164px">
+              <col style="width:34px">
               <col style="width:auto">
             </colgroup>
             <thead>
@@ -231,8 +231,8 @@
                 <td class="api">flash_attn_npu_3.<br>flash_attn_with_kvcache</td>
                 <td class="c">FA3 分页<br>注意力</td>
                 <td>MiniMax-M3<br>Step-5</td>
-                <td class="iface"><span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(A5默认；仅Step-5白名单走FA3)</span></td>
-                <td class="iface"><span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span> <span class="nt">(ASCEND_USE_FA默认关)</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span>；Step-5(投机)/RL训推一致场景走 <span class="fn">flash_attn_npu_3.flash_attn_with_kvcache</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span>；<span class="fn">ASCEND_USE_FA=1</span> 场景走 <span class="fn">flash_attn_npu_3.flash_attn_with_kvcache</span></td>
                 <td class="c"><span class="p0">P0</span></td>
                 <td class="prog-wait">待适配</td>
               </tr>
@@ -240,8 +240,8 @@
                 <td class="api">flash_attn_npu_3.<br>flash_attn_varlen_func</td>
                 <td class="c">FA3 变长<br>注意力</td>
                 <td>MiniMax-M3<br>Step-5</td>
-                <td class="iface"><span class="fn">torch_npu.npu_fused_infer_attention_score</span></td>
-                <td class="iface"><span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接入FA3)</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score_v2</span> <span class="nt">(未接入FA3)</span></td>
                 <td class="c"><span class="p1">P1</span></td>
                 <td class="prog-wait">待适配</td>
               </tr>
@@ -249,8 +249,8 @@
                 <td class="api">flash_attn_npu_4.<br>flash_attn_varlen_func</td>
                 <td class="c">FA4 变长<br>含 MXFP8</td>
                 <td>MiniMax-M3<br>ViT (GLM/Kimi/DSV4/Step5)</td>
-                <td class="iface"><span class="fn">torch_npu.npu_fused_infer_attention_score</span></td>
-                <td class="iface"><span class="fn">sgl_kernel_npu.fused_infer_attention_score</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
+                <td class="iface">默认走 <span class="fn">sgl_kernel_npu.fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
                 <td class="c"><span class="p1">P1</span></td>
                 <td class="prog-wait">待适配</td>
               </tr>
@@ -258,8 +258,8 @@
                 <td class="api">flash_attn_npu_4.<br>flash_attn_func</td>
                 <td class="c">FA4 稠密<br>自定义掩码</td>
                 <td>ViT (GLM/Kimi/DSV4/Step5)</td>
-                <td class="iface"><span class="fn">torch_npu.npu_fused_infer_attention_score</span></td>
-                <td class="iface"><span class="fn">sgl_kernel_npu.fused_infer_attention_score</span></td>
+                <td class="iface">默认走 <span class="fn">torch_npu.npu_fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
+                <td class="iface">默认走 <span class="fn">sgl_kernel_npu.fused_infer_attention_score</span> <span class="nt">(未接入FA4)</span></td>
                 <td class="c"><span class="p1">P1</span></td>
                 <td class="prog-wait">待适配</td>
               </tr>
