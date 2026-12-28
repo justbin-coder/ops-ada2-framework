@@ -4,7 +4,7 @@
     "subtitle": "覆盖 flash-linear-attention-npu · flash-attention-npu · flashinfer-ascend → SGLang / vLLM-Ascend 全链路交付跟踪",
     "overall_goal": "基于真实 Ascend 950 (arch35) 单算子与整网 E2E 实测证据，按 SGLang / vLLM-Ascend 社区四道合入门禁（G1–G4），有序完成 3 大三方算子仓 63 项 950 有效推理算子的评估、替换、验证与上游 PR 合入。",
     "hardware_baseline": "Ascend 950 (arch35) · 全仓 152 项 NPU 算子（910: 94 · 950: 130 · 960DT: 18）→ 950 有效推理池 63 项",
-    "updated_at": "2026-12-27 19:40"
+    "updated_at": "2026-12-27 21:39"
   },
   "stages": [
     {
@@ -79,8 +79,8 @@
       "pr_url": "https://github.com/sgl-project/sglang/pull/61830",
       "pr_state": "Ready (Opt-in)",
       "metrics_summary": "Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · 回归 UT 19/19 + 新单测 5/5 PASS",
-      "next_action": "审视 ccv (deepseek-v4-1-flash-261214) 在 950 节点跑出的 Track B + Track A 整网 E2E 日志与报告，通过后跟进社区评审与 Step 2 默认切换",
-      "updated_at": "2026-12-27 19:40",
+      "next_action": "补齐真实 sgl_kernel_npu .so 环境后补跑 G3 真实权重 evalscope 精度与 G4 HTTP serving TTFT/TPOT 验收；当前等价堆栈已闭环",
+      "updated_at": "2026-12-27 21:39",
       "nodes": {
         "gap_audit": {
           "status": "done",
@@ -105,7 +105,7 @@
         "e2e_verify": {
           "status": "in_progress",
           "date": "2026-12-27",
-          "evidence": "已制定双轨任务书（Track B 双核全栈 + Track A Kimi-Linear 真实权重 GSM8K/KL/吞吐），正由 ccv (deepseek-v4-1-flash-261214) 在 950 /home1/justbin/ 执行"
+          "evidence": "Track B 等价整网全栈验证完成(84.7s, 8/34层): B1 recurrent_kda/chunk_kda_fwd(C=32 Fused) paths all checks true, fallback=0; ACLGraph capture/replay OK diff=0.0; B2 32样本×512 token k3/exact KL 与 Top-1 已实测落盘; B3 21次中位数 P50 Decode 加速1.02x–1.75x (B=1 1.02-1.03x <1.10x, B=8/32/64 1.10x–1.75x), Prefill 加速1.10x–1.53x (layers8 T512 1.099x, others 1.18–1.53x); 容器缺 libsgl_kernel_npu.so 无法起 HTTP Server 已如实记录 server_check.log; 报告与原始 JSON/日志已同步宿主机 /home1/justbin/e2e_kda_verify/"
         },
         "community_review": {
           "status": "pending",

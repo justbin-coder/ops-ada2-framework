@@ -1,0 +1,49 @@
+{
+  "timestamp": "2026-12-28T04:03:36+00:00",
+  "cann_files": {
+    "/usr/local/Ascend/cann/x86_64-linux/ascend_toolkit_install.info": "package_name=Ascend-cann-toolkit\nversion=9.1.0\ninnerversion=V100R001C11SPC001B243\ncompatible_version=[V100R001C15],[V100R001C21],[V100R001C23],[V100R001C10]\narch=x86_64\nos=linux\npath=/usr/local/Ascend/cann-9.1.0"
+  },
+  "uname": "Linux localhost.localdomain 6.6.0-132.0.0.111.oe2403sp3.x86_64 #1 SMP Mon Dec 29 23:07:38 CST 2025 x86_64 x86_64 x86_64 GNU/Linux",
+  "pip_versions": "flash-linear-attention        0.6.1\nflash-linear-attention-npu-a5 26.11.0\nmsgspec                       0.23.0\nnumpy                         1.26.4\ntorch                         2.10.0+cpu\ntorch_npu                     2.10.0.post7\ntorchvision                   0.25.0+cpu\ntriton                        3.6.0\ntriton_ascend                 3.6.0",
+  "torch": {
+    "file": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py",
+    "version": "2.10.0+cpu"
+  },
+  "torch_npu": {
+    "file": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py",
+    "version": "2.10.0.post7"
+  },
+  "fla_npu": {
+    "file": "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/__init__.py",
+    "version": "unknown",
+    "has_recurrent_kda": true,
+    "has_chunk_kda_fwd": true
+  },
+  "sgl_kernel_npu": {
+    "file": null,
+    "version": "unknown"
+  },
+  "sglang": {
+    "file": "/workspace/sglang-py/sglang/__init__.py",
+    "version": "0.0.0.dev0"
+  },
+  "torch_npu_init": {
+    "npu_available": true
+  },
+  "device_count": 1,
+  "device_name_0": "Ascend950PR_9579",
+  "device_properties_0": "_NPUDeviceProperties(name='Ascend950PR_9579', total_memory=125977MB, cube_core_num=28, vector_core_num=56, uuid=0008d80a-d200-0000-0000-008a80280000, L2_cache_size=128MB)",
+  "mem_get_info": [
+    "131507474432",
+    "132096634880"
+  ],
+  "npu_tensor_ok": true,
+  "is_npu_arch35_error": "ModuleNotFoundError(\"No module named 'sgl_kernel_npu.operators'\")",
+  "is_fla_npu_kda_available": true,
+  "workspace": {
+    "/workspace/sglang-py": "total 4\ndrwxrwxrwx.  3 1019 1019   20 Dec 26 08:19 .\ndrwxrwxrwx.  7 1019 1019  125 Dec 28 04:03 ..\ndrwxrwxrwx. 12 1019 1019 4096 Dec 26 08:37 sglang\n/workspace/sglang-py/sglang/README.md\n/workspace/sglang-py/sglang/__init__.py\n/workspace/sglang-py/sglang/_lazy_import.py\n/workspace/sglang-py/sglang/_logging_once.py\n/workspace/sglang-py/sglang/_platform_stubs.py\n/workspace/sglang-py/sglang/check_env.py\n/workspace/sglang-py/sglang/compile_deep_gemm.py\n/workspace/sglang-py/sglang/launch_server.py\n/workspace/sglang-py/sglang/profiler.py\n/workspace/sglang-py/sglang/utils.py\n/workspace/sglang-py/sglang/version.py",
+    "/workspace/sgl-kernel-npu-py": "total 0\ndrwxrwxrwx. 5 1019 1019  61 Dec 26 07:44 .\ndrwxrwxrwx. 7 1019 1019 125 Dec 28 04:03 ..\ndrwxrwxrwx. 3 1019 1019  64 Dec 26 07:44 attentions\ndrwxrwxrwx. 4 1019 1019  65 Dec 26 07:44 deep_ep\ndrwxrwxrwx. 5 1019 1019 104 Dec 26 07:44 sgl_kernel_npu\n/workspace/sgl-kernel-npu-py/attentions/requirements.txt\n/workspace/sgl-kernel-npu-py/attentions/setup.py\n/workspace/sgl-kernel-npu-py/deep_ep/README.md\n/workspace/sgl-kernel-npu-py/deep_ep/setup.py\n/workspace/sgl-kernel-npu-py/sgl_kernel_npu/README.md\n/workspace/sgl-kernel-npu-py/sgl_kernel_npu/setup.py",
+    "/workspace/tests": "total 40\ndrwxrwxrwx. 3 1019 1019    90 Dec 26 09:24 .\ndrwxrwxrwx. 7 1019 1019   125 Dec 28 04:03 ..\ndrwxrwxrwx. 2 root root    97 Dec 28 02:22 __pycache__\n-rwxrwxrwx. 1 1019 1019 17175 Dec 28 02:22 test_kda_fla_npu.py\n-rwxrwxrwx. 1 1019 1019 18457 Dec 26 07:47 test_npu_ascend_kda_backend.py\n/workspace/tests/test_kda_fla_npu.py\n/workspace/tests/test_npu_ascend_kda_backend.py\n/workspace/tests/__pycache__/test_npu_ascend_kda_backend.cpython-312.pyc\n/workspace/tests/__pycache__/test_kda_fla_npu.cpython-312.pyc",
+    "/workspace/benchmarks": "total 40\ndrwxrwxrwx. 2 1019 1019   103 Dec 26 09:30 .\ndrwxrwxrwx. 7 1019 1019   125 Dec 28 04:03 ..\n-rwxrwxrwx. 1 root root  1696 Dec 26 09:30 bench_glm5_std_p50.json\n-rwxrwxrwx. 1 1019 1019 23129 Dec 26 08:25 bench_sglang_kda_950.py\n-rwxrwxrwx. 1 1019 1019  8692 Dec 26 09:22 bench_sglang_kda_950_std.py\n/workspace/benchmarks/bench_sglang_kda_950.py\n/workspace/benchmarks/bench_sglang_kda_950_std.py\n/workspace/benchmarks/bench_glm5_std_p50.json"
+  }
+}
