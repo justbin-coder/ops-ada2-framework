@@ -4,7 +4,7 @@
     "subtitle": "覆盖 flash-linear-attention-npu · flash-attention-npu · flashinfer-ascend → SGLang / vLLM-Ascend 全链路交付跟踪",
     "overall_goal": "基于真实 Ascend 950 (arch35) 单算子与整网 E2E 实测证据，按 SGLang / vLLM-Ascend 社区四道合入门禁（G1–G4），有序完成 3 大三方算子仓 63 项 950 有效推理算子的评估、替换、验证与上游 PR 合入。",
     "hardware_baseline": "Ascend 950 (arch35) · 全仓 152 项 NPU 算子（910: 94 · 950: 130 · 960DT: 18）→ 950 有效推理池 63 项",
-    "updated_at": "2026-12-29 02:27"
+    "updated_at": "2026-12-29 04:33"
   },
   "stages": [
     {
@@ -79,8 +79,8 @@
       "pr_url": "https://github.com/sgl-project/sglang/pull/61830",
       "pr_state": "Ready (Opt-in)",
       "metrics_summary": "单算子 Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · GLM-5.3-Flash 338GB TP4 整网总吞吐 1.04x–1.51x (TPOT 1.20x, 精度 20/20, 前缀缓存 5/5)",
-      "next_action": "已向 sgl-project/sglang#61830 补充 4×950 真实完整权重整网报告，跟进 Maintainer 评审合入并推进 Step 2 默认开启",
-      "updated_at": "2026-12-29 02:27",
+      "next_action": "等待 ZhengXR-L 复审通过并合入 PR #61830，随后推进 Step 2 默认开启与下一批高价值算子适配",
+      "updated_at": "2026-12-29 04:33",
       "nodes": {
         "gap_audit": {
           "status": "done",
@@ -110,7 +110,7 @@
         "community_review": {
           "status": "in_progress",
           "date": "2026-12-29",
-          "evidence": "PR #61830 (Ready, Step 1 Opt-in) 已集齐 G1–G4 全部真机实测证据（含 GLM-5.3-Flash 338GB TP4 真实权重整网报告），进入社区 Maintainer 评审与 Step 2 默认开启推进阶段"
+          "evidence": "已响应 ZhengXR-L 两条 Review 意见并推送 Commit 662f4ac4：① 以固定 shape 掩码写回彻底消除 valid_state_mask.nonzero() D2H 同步，新增 fused extend NPUGraph 捕获回放与零 nonzero() 断言单测；② ForwardMetadata.cu_seqlens_cpu 每次 forward 只算一次复用到全部 KDA 层并跳过冗余设备侧 int64 cast。950 真机验证 test_kda_fla_npu.py 6/6 PASS + test_npu_ascend_kda_backend.py 19/19 PASS，已逐条回复 Reviewer"
         },
         "pr_merged": {
           "status": "pending",
