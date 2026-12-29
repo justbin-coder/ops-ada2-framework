@@ -4,7 +4,7 @@
     "subtitle": "覆盖 flash-linear-attention-npu · flash-attention-npu · flashinfer-ascend → SGLang / vLLM-Ascend 全链路交付跟踪",
     "overall_goal": "基于真实 Ascend 950 (arch35) 单算子与整网 E2E 实测证据，按 SGLang / vLLM-Ascend 社区四道合入门禁（G1–G4），有序完成 3 大三方算子仓 63 项 950 有效推理算子的评估、替换、验证与上游 PR 合入。",
     "hardware_baseline": "Ascend 950 (arch35) · 全仓 152 项 NPU 算子（910: 94 · 950: 130 · 960DT: 18）→ 950 有效推理池 63 项",
-    "updated_at": "2026-12-29 04:33"
+    "updated_at": "2026-12-29 06:31"
   },
   "stages": [
     {
@@ -78,9 +78,9 @@
       "pr_number": "sgl-project/sglang#61830",
       "pr_url": "https://github.com/sgl-project/sglang/pull/61830",
       "pr_state": "Ready (Opt-in)",
-      "metrics_summary": "单算子 Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · GLM-5.3-Flash 338GB TP4 整网总吞吐 1.04x–1.51x (TPOT 1.20x, 精度 20/20, 前缀缓存 5/5)",
+      "metrics_summary": "单算子 Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · GLM-5.3-Flash 338GB TP4 等长Token整网 9/9 全胜 (TPOT/吞吐最高 1.12x, TTFT 1.20x, 精度 20/20, 缓存 5/5, HBM -1%)",
       "next_action": "等待 ZhengXR-L 复审通过并合入 PR #61830，随后推进 Step 2 默认开启与下一批高价值算子适配",
-      "updated_at": "2026-12-29 04:33",
+      "updated_at": "2026-12-29 06:31",
       "nodes": {
         "gap_audit": {
           "status": "done",
@@ -105,7 +105,7 @@
         "e2e_verify": {
           "status": "done",
           "date": "2026-12-29",
-          "evidence": "4×Ascend 950PR (TP4, CANN 9.2.1) 真实完整权重 Eco-Tech/GLM-5.3-Flash-w8a8-mxfp8 (338.12GB, 45层=34 KDA+11 DSA+42 MoE, NPU Graph bs=1/4/8/16) 同卡 HTTP Serving A/B 闭环：G3 数学推理 20/20 (100%) vs 20/20 (100%)、公共前缀 logprob 中位偏差 0.00077、长前缀 RadixCache 冷热命中 5/5 (100%)；G4 全矩阵 9/9 配置总吞吐全面加速 1.04x–1.51x（ISL~1.1K C=4/8/16：TPOT 降 12.9%–16.7% / 1.15x–1.20x，Output Tok/s +8.9%–42.0%，TTFT 最高降 51.8% / 2.07x），4 卡稳态 HBM 88%/87%/87%/87% 零额外显存开销"
+          "evidence": "Commit 00295c5f（含 ZhengXR-L Review 修复）在 4×Ascend 950PR (TP4, CANN 9.2.1) 完整权重 Eco-Tech/GLM-5.3-Flash-w8a8-mxfp8 (338.12GB, 45层) 完成严格等长 Token (945/3777/7644) A/B 复测：G3 数学 20/20 (100%)、logprob 中位偏差 0.00077、RadixCache 5/5 (100%)、耗时 -5.2%；G4 全矩阵 9/9 配置零回退全胜（TPOT 降 0.9%–10.7% / 最高 1.12x，Output/Total 吞吐最高 +11.6% / 1.12x，TTFT 8/9 更优最高 1.20x，4 卡 HBM 88%/87%/87%/87% 比基线低 1%）；已原地更新 PR 评论 #8180957271"
         },
         "community_review": {
           "status": "in_progress",

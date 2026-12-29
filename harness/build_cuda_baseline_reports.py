@@ -39,7 +39,7 @@ CUDA_BASELINE_ROWS = [
         "sglang_950": "原 Triton fused_sigmoid_gating_delta_rule_update → 已接 fla_npu",
         "bucket": "done",
         "prio": "P0",
-        "progress": "已完成适配接入与真机整网闭环，PR #61830 已提交；单算子 1.48x–12.82x，GLM-5.3-Flash TP4 整网总吞吐 1.04x–1.51x（TPOT 最高 1.20x，精度 20/20）",
+        "progress": "已完成适配接入与真机整网闭环，PR #61830 已提交；单算子 1.48x–12.82x，GLM-5.3-Flash TP4 整网 9/9 全胜（TPOT/吞吐最高 1.12x，精度 20/20）",
     },
     {
         "repo": "FLA",
@@ -54,7 +54,7 @@ CUDA_BASELINE_ROWS = [
         "sglang_950": "原 Triton fused_kda_gate + 拆分核 → 已接 fla_npu",
         "bucket": "done",
         "prio": "P0",
-        "progress": "已完成适配接入与真机整网闭环，PR #61830 已提交；单算子 3.00x–7.16x，GLM-5.3-Flash TP4 整网总吞吐 1.04x–1.51x（TTFT 最高 2.07x，缓存 5/5）",
+        "progress": "已完成适配接入与真机整网闭环，PR #61830 已提交；单算子 3.00x–7.16x，GLM-5.3-Flash TP4 整网 9/9 全胜（TTFT 最高 1.20x，缓存 5/5）",
     },
     {
         "repo": "FLA",
@@ -1143,7 +1143,7 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.recurrent_kda</span></td>
                 <td class="iface"><span class="nt">原 Triton →</span> 已接 <span class="fn">fla_npu.recurrent_kda</span></td>
                 <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-ok">完成适配与整网闭环，PR #61830；单算子 <b>1.48x–12.82x</b>，整网 <b>1.04x–1.51x</b>（TPOT <b>1.20x</b>）</td>
+                <td class="prog-ok">完成适配与整网闭环，PR #61830；单算子 <b>1.48x–12.82x</b>，整网 <b>1.01x–1.12x</b>（9/9全胜）</td>
               </tr>
               <tr class="hi">
                 <td class="api">fla.ops.chunk_kda (+FlashKDA)<span class="map">→ fla_npu.chunk_kda_fwd (C=32)</span></td>
@@ -1152,7 +1152,7 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.chunk_kda_fwd</span></td>
                 <td class="iface"><span class="nt">原 Triton →</span> 已接 <span class="fn">fla_npu.chunk_kda_fwd</span></td>
                 <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-ok">完成适配与整网闭环，PR #61830；单算子 <b>3.00x–7.16x</b>，整网 <b>1.04x–1.51x</b>（TTFT <b>2.07x</b>）</td>
+                <td class="prog-ok">完成适配与整网闭环，PR #61830；单算子 <b>3.00x–7.16x</b>，整网 <b>1.01x–1.12x</b>（TTFT <b>1.20x</b>）</td>
               </tr>
               <tr>
                 <td class="api">kda_recoverssm_commit_compact<span class="map">→ fla_npu MTP融合核(延伸P0)</span></td>
@@ -1291,7 +1291,7 @@ def build_ppt_html(raw_by_repo, logical_by_repo, by_bucket, repo_bucket) -> str:
             <div class="sec-t">一、关键进展总结</div>
             <ul class="plist">
               <li><span class="no">1.</span><b>摸清目标基线：</b>锚定 5×Top CUDA 固定靶（32 项 API）完成分流——950 原生可用 <span class="hi">12 项</span>（已闭环 5 / 待适配 7）、透传剔除 9 项、反哺仓缺口 11 项。</li>
-              <li><span class="no">2.</span><b>跑通首个标杆 PR（G1–G4 全闭环）：</b>完成 SGLang <code>fla_npu</code> KDA 接入并提交 <span class="hi">PR #61830（Ready）</span>；单算子 <span class="hi">1.48x–12.82x</span>，GLM-5.3-Flash 338GB 真实权重 4×950 TP4 整网总吞吐 <span class="hi">1.04x–1.51x</span>（TPOT 最高 <span class="hi">1.20x</span>，精度 20/20、前缀缓存 5/5）。</li>
+              <li><span class="no">2.</span><b>跑通首个标杆 PR（G1–G4 全闭环）：</b>完成 SGLang <code>fla_npu</code> KDA 接入并提交 <span class="hi">PR #61830（Ready）</span>；单算子 <span class="hi">1.48x–12.82x</span>，GLM-5.3-Flash 338GB 真实权重 4×950 TP4 整网 9/9 全胜（TPOT/吞吐最高 <span class="hi">1.12x</span>，TTFT 最高 <span class="hi">1.20x</span>，精度 20/20、前缀缓存 5/5）。</li>
               <li><span class="no">3.</span><b>建成复用基线：</b>沉淀合规 Agent 适配环境与进度看板，支撑团队规模化接入。</li>
             </ul>
           </div>
