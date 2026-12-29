@@ -4,7 +4,7 @@
     "subtitle": "覆盖 flash-linear-attention-npu · flash-attention-npu · flashinfer-ascend → SGLang / vLLM-Ascend 全链路交付跟踪",
     "overall_goal": "基于真实 Ascend 950 (arch35) 单算子与整网 E2E 实测证据，按 SGLang / vLLM-Ascend 社区四道合入门禁（G1–G4），有序完成 3 大三方算子仓 63 项 950 有效推理算子的评估、替换、验证与上游 PR 合入。",
     "hardware_baseline": "Ascend 950 (arch35) · 全仓 152 项 NPU 算子（910: 94 · 950: 130 · 960DT: 18）→ 950 有效推理池 63 项",
-    "updated_at": "2026-12-28 01:51"
+    "updated_at": "2026-12-29 02:27"
   },
   "stages": [
     {
@@ -78,9 +78,9 @@
       "pr_number": "sgl-project/sglang#61830",
       "pr_url": "https://github.com/sgl-project/sglang/pull/61830",
       "pr_state": "Ready (Opt-in)",
-      "metrics_summary": "Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · 回归 UT 19/19 + 新单测 5/5 PASS",
-      "next_action": "补齐真实 sgl_kernel_npu .so 环境后补跑 G3 真实权重 evalscope 精度与 G4 HTTP serving TTFT/TPOT 验收；当前等价堆栈已闭环",
-      "updated_at": "2026-12-27 21:39",
+      "metrics_summary": "单算子 Decode 1.48x–12.82x · Prefill C=32 3.00x–7.16x · GLM-5.3-Flash 338GB TP4 整网总吞吐 1.04x–1.51x (TPOT 1.20x, 精度 20/20, 前缀缓存 5/5)",
+      "next_action": "已向 sgl-project/sglang#61830 补充 4×950 真实完整权重整网报告，跟进 Maintainer 评审合入并推进 Step 2 默认开启",
+      "updated_at": "2026-12-29 02:27",
       "nodes": {
         "gap_audit": {
           "status": "done",
@@ -103,14 +103,14 @@
           "evidence": "PR #61830 已切换为路径 A（Opt-in 零默认回归风险，Commit a95235fe）并正式转 Ready for Review，已发 4 点社区评审征询"
         },
         "e2e_verify": {
-          "status": "in_progress",
-          "date": "2026-12-27",
-          "evidence": "Track B 等价整网全栈验证完成(84.7s, 8/34层): B1 recurrent_kda/chunk_kda_fwd(C=32 Fused) paths all checks true, fallback=0; ACLGraph capture/replay OK diff=0.0; B2 32样本×512 token k3/exact KL 与 Top-1 已实测落盘; B3 21次中位数 P50 Decode 加速1.02x–1.75x (B=1 1.02-1.03x <1.10x, B=8/32/64 1.10x–1.75x), Prefill 加速1.10x–1.53x (layers8 T512 1.099x, others 1.18–1.53x); 容器缺 libsgl_kernel_npu.so 无法起 HTTP Server 已如实记录 server_check.log; 报告与原始 JSON/日志已同步宿主机 /home1/justbin/e2e_kda_verify/"
+          "status": "done",
+          "date": "2026-12-29",
+          "evidence": "4×Ascend 950PR (TP4, CANN 9.2.1) 真实完整权重 Eco-Tech/GLM-5.3-Flash-w8a8-mxfp8 (338.12GB, 45层=34 KDA+11 DSA+42 MoE, NPU Graph bs=1/4/8/16) 同卡 HTTP Serving A/B 闭环：G3 数学推理 20/20 (100%) vs 20/20 (100%)、公共前缀 logprob 中位偏差 0.00077、长前缀 RadixCache 冷热命中 5/5 (100%)；G4 全矩阵 9/9 配置总吞吐全面加速 1.04x–1.51x（ISL~1.1K C=4/8/16：TPOT 降 12.9%–16.7% / 1.15x–1.20x，Output Tok/s +8.9%–42.0%，TTFT 最高降 51.8% / 2.07x），4 卡稳态 HBM 88%/87%/87%/87% 零额外显存开销"
         },
         "community_review": {
-          "status": "pending",
-          "date": "",
-          "evidence": "等待 SGLang NPU Maintainer 评审 Step 1 PR #61830；整网验证闭环后同步提 Step 2 默认切换 PR"
+          "status": "in_progress",
+          "date": "2026-12-29",
+          "evidence": "PR #61830 (Ready, Step 1 Opt-in) 已集齐 G1–G4 全部真机实测证据（含 GLM-5.3-Flash 338GB TP4 真实权重整网报告），进入社区 Maintainer 评审与 Step 2 默认开启推进阶段"
         },
         "pr_merged": {
           "status": "pending",

@@ -220,7 +220,7 @@ def build_pptx():
             "vllm": [("fla_npu.ops.ascendc.recurrent_kda", C_T1, FONT_MONO)],
             "sglang": [("原 Triton → 已接 ", C_T3, FONT_CN), ("fla_npu.recurrent_kda", C_T1, FONT_MONO)],
             "prio": "P0", "prio_col": C_RED,
-            "prog": [("已闭环，PR #61830；单算子 ", C_T1, False), ("1.48x–12.82x", C_RED, True), ("，整网 ", C_T1, False), ("1.12x–1.75x", C_RED, True)],
+            "prog": [("已闭环，PR #61830；单算子 ", C_T1, False), ("1.48x–12.82x", C_RED, True), ("，整网 ", C_T1, False), ("1.04x–1.51x", C_RED, True)],
         },
         {
             "style": "hi", "sep": False,
@@ -229,7 +229,7 @@ def build_pptx():
             "vllm": [("fla_npu.ops.ascendc.chunk_kda_fwd", C_T1, FONT_MONO)],
             "sglang": [("原 Triton → 已接 ", C_T3, FONT_CN), ("fla_npu.chunk_kda_fwd", C_T1, FONT_MONO)],
             "prio": "P0", "prio_col": C_RED,
-            "prog": [("已闭环，PR #61830；单算子 ", C_T1, False), ("3.00x–7.16x", C_RED, True), ("，整网 ", C_T1, False), ("1.18x–1.53x", C_RED, True)],
+            "prog": [("已闭环，PR #61830；单算子 ", C_T1, False), ("3.00x–7.16x", C_RED, True), ("，整网 ", C_T1, False), ("1.04x–1.51x", C_RED, True)],
         },
         {
             "style": "norm", "sep": False,
@@ -474,9 +474,11 @@ def build_pptx():
             ("PR #61830（Ready）", C_RED, True),
             ("；单算子加速 ", C_T2, False),
             ("1.48x–12.82x", C_RED, True),
-            ("，34 层整网加速 ", C_T2, False),
-            ("1.12x–1.75x", C_RED, True),
-            ("。", C_T2, False),
+            ("，GLM-5.3-Flash 4×950 真实权重整网总吞吐 ", C_T2, False),
+            ("1.04x–1.51x", C_RED, True),
+            ("（TPOT 最高 ", C_T2, False),
+            ("1.20x", C_RED, True),
+            ("，精度 20/20、前缀缓存 5/5）。", C_T2, False),
         ],
         [
             ("3. ", C_RED, True), ("建成复用基线：", C_T1, True),
@@ -514,7 +516,7 @@ def build_pptx():
         ],
         [
             ("2. ", C_T1, True), ("推动首单合入：", C_T1, True),
-            ("跟进 PR #61830 社区评审合入，并在完整权重就绪后切默认。", C_T2, False),
+            ("已补齐真实完整权重整网报告，跟进 PR #61830 社区合入并推进切默认。", C_T2, False),
         ],
         [
             ("3. ", C_T1, True), ("重点攻关 FA 集成：", C_T1, True),

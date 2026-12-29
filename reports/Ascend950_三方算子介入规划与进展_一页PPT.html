@@ -200,7 +200,7 @@
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.recurrent_kda</span></td>
                 <td class="iface"><span class="nt">原 Triton →</span> 已接 <span class="fn">fla_npu.recurrent_kda</span></td>
                 <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>1.48x–12.82x</b>，整网 <b>1.12x–1.75x</b></td>
+                <td class="prog-ok">完成适配与整网闭环，PR #61830；单算子 <b>1.48x–12.82x</b>，整网 <b>1.04x–1.51x</b>（TPOT <b>1.20x</b>）</td>
               </tr>
               <tr class="hi">
                 <td class="api">fla.ops.chunk_kda (+FlashKDA)<span class="map">→ fla_npu.chunk_kda_fwd (C=32)</span></td>
@@ -209,7 +209,7 @@
                 <td class="iface"><span class="fn">fla_npu.ops.ascendc.chunk_kda_fwd</span></td>
                 <td class="iface"><span class="nt">原 Triton →</span> 已接 <span class="fn">fla_npu.chunk_kda_fwd</span></td>
                 <td class="c"><span class="p0">P0</span></td>
-                <td class="prog-ok">完成适配闭环，PR #61830 已提交；单算子 <b>3.00x–7.16x</b>，整网 <b>1.18x–1.53x</b></td>
+                <td class="prog-ok">完成适配与整网闭环，PR #61830；单算子 <b>3.00x–7.16x</b>，整网 <b>1.04x–1.51x</b>（TTFT <b>2.07x</b>）</td>
               </tr>
               <tr>
                 <td class="api">kda_recoverssm_commit_compact<span class="map">→ fla_npu MTP融合核(延伸P0)</span></td>
@@ -348,7 +348,7 @@
             <div class="sec-t">一、关键进展总结</div>
             <ul class="plist">
               <li><span class="no">1.</span><b>摸清目标基线：</b>锚定 5×Top CUDA 固定靶（32 项 API）完成分流——950 原生可用 <span class="hi">12 项</span>（已闭环 5 / 待适配 7）、透传剔除 9 项、反哺仓缺口 11 项。</li>
-              <li><span class="no">2.</span><b>跑通首个标杆 PR：</b>完成 SGLang 基于 <code>fla_npu</code> 的 KDA 接入并提交 <span class="hi">PR #61830（Ready）</span>；单算子加速 <span class="hi">1.48x–12.82x</span>，34 层整网加速 <span class="hi">1.12x–1.75x</span>。</li>
+              <li><span class="no">2.</span><b>跑通首个标杆 PR（G1–G4 全闭环）：</b>完成 SGLang <code>fla_npu</code> KDA 接入并提交 <span class="hi">PR #61830（Ready）</span>；单算子 <span class="hi">1.48x–12.82x</span>，GLM-5.3-Flash 338GB 真实权重 4×950 TP4 整网总吞吐 <span class="hi">1.04x–1.51x</span>（TPOT 最高 <span class="hi">1.20x</span>，精度 20/20、前缀缓存 5/5）。</li>
               <li><span class="no">3.</span><b>建成复用基线：</b>沉淀合规 Agent 适配环境与进度看板，支撑团队规模化接入。</li>
             </ul>
           </div>
@@ -359,7 +359,7 @@
             <div class="sec-t">二、下一步策略与重点工作</div>
             <ul class="plist">
               <li><span class="no">1.</span><b>推进策略：</b>坚持<b>先 950 单算子 PK → 再整网验证 → 一算子一 PR</b>；只替有净加速的原生核，缺失高频项直接反哺算子仓。</li>
-              <li><span class="no">2.</span><b>推动首单合入：</b>跟进 PR #61830 社区评审合入，并在完整权重就绪后切默认。</li>
+              <li><span class="no">2.</span><b>推动首单合入与默认切换：</b>已补齐 4×950 真实完整权重整网报告，跟进 PR #61830 社区评审合入并推进默认开启。</li>
               <li><span class="no">3.</span><b>重点攻关 FA 集成：</b>摸底 <b>FA3 vs CANN FIA</b> 能力与性能 Gap（破解默认 0 调用），推进 <code>varlen_func</code> 与 FA4 优势场景集成。</li>
               <li><span class="no">4.</span><b>适配与反哺并行：</b>逐一 PK 提单 <b>KDA MTP、DSV4.1 稀疏 MLA</b>；将 <code>allreduce_fusion</code> / <code>mxfp8_quantize</code> 等缺口反哺三方仓。</li>
             </ul>
