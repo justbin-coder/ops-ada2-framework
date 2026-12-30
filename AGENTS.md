@@ -10,7 +10,7 @@ This repository standardizes adapting Ascend 950 (`arch35`) third-party operator
 2. **Community-Standard Integration & Four-Gate PR Admission**:
    - Always follow `.agents/rules/framework-pr-admission.md` (and `docs/框架合入标准与整网E2E验证指南.md`) for SGLang & vLLM-Ascend's 4 PR admission gates: **G1** Architecture/CI hygiene, **G2** Single-op Golden accuracy + L2-flush/ACLGraph perf, **G3** Model E2E accuracy + Prefill/Decode KL consistency, and **G4** Model E2E TTFT/TPOT/throughput.
    - Default-path replacement PRs MUST pass G1–G4 before marking Ready; if model weights are not yet mounted, open as **Draft** (or land Opt-in first) and explicitly track G3/G4 as pending.
-   - Always read the target framework's own `.agents/skills/` (e.g. `sglang/.agents/skills/{kernel-organization,write-sglang-test,kl-consistency-test}` or `vllm-ascend/.agents/skills/pr-review`) before modifying framework code.
+   - Always read the target framework's own `.agents/skills/` AND `.claude/rules/` (e.g. `sglang/.agents/skills/{kernel-organization,write-sglang-test,kl-consistency-test}` + `sglang/.claude/rules/{no-getattr-defensive.md,unit-test-admission.md,kernel-benchmark.md}`, or `vllm-ascend/.agents/skills/`) before modifying framework code; for Ascend 950 multi-card SGLang real-weight deployment & E2E A/B runs, read `.agents/skills/sglang-npu-950-deploy/SKILL.md` (and cross-reference `cannbot-skills` for low-level CANN/ACLGraph/profiling triage).
    - Third-party Ascend packages MUST be optional soft imports with automatic fallback and strict chip gating (`is_npu_arch35()` for Ascend 950-only kernels).
    - Respect explicit CLI overrides (e.g. `--linear-attn-*-backend triton`) and deterministic-inference flags.
 3. **Zero Hardcoded Secrets or Host State**:
